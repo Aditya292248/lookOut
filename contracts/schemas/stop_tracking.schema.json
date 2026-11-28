@@ -17,12 +17,7 @@
       "additionalProperties": false,
       "required": ["target", "changed"],
       "properties": {
-        "target": {
-          "allOf": [
-            { "$ref": "target.schema.json#/$defs/Target" },
-            { "properties": { "lifecycle": { "const": "stopped" } } }
-          ]
-        },
+        "target": { "$ref": "target.schema.json#/$defs/Target" },
         "changed": { "type": "boolean" }
       }
     }

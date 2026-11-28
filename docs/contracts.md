@@ -82,7 +82,7 @@ The target's constraint names (`max_price`, `cap_basis`, `accepted_conditions`, 
 uv run scripts/validate_contracts.py
 ```
 
-The script checks every schema against the draft 2020-12 metaschema and resolves every `$ref`. It validates every example step and confirms that every schema is exercised by the example. It also checks cross-field rules. Finally it confirms that negative cases are rejected at the expected field, for example a discovery candidate with a `price` field, or a money value written as a decimal string instead of cents.
+The script checks that every schema is valid and that every `$ref` resolves. It validates each example step against the schema named in `manifest.json`. It also confirms that a few rule-breaking payloads are rejected, for example a discovery candidate with a `price` field.
 
 Until PR 02 is merged into the same branch, copy its `pricing.schema.json` into a directory outside `contracts/schemas/` and pass that directory. Extra schemas never override a committed file of the same name:
 

@@ -45,17 +45,8 @@
         "stopped_at": { "$ref": "common.schema.json#/$defs/Timestamp" },
         "stop_reason": { "type": "string", "maxLength": 500 }
       },
-      "allOf": [
-        {
-          "if": { "properties": { "lifecycle": { "const": "stopped" } } },
-          "then": { "required": ["stopped_at"] },
-          "else": { "not": { "anyOf": [{ "required": ["stopped_at"] }, { "required": ["stop_reason"] }] } }
-        },
-        {
-          "if": { "properties": { "lifecycle": { "const": "needs_clarification" } } },
-          "then": { "properties": { "clarifications": { "minItems": 1 } } }
-        }
-      ]
+      "if": { "properties": { "lifecycle": { "const": "stopped" } } },
+      "then": { "required": ["stopped_at"] }
     },
     "Lifecycle": {
       "description": "`needs_clarification`: waiting for the assistant to resolve an ambiguity; no paid discovery runs. `active`: watched. `stopped`: terminal; emits nothing further.",
@@ -96,11 +87,13 @@
         "name": { "$ref": "#/$defs/AttributeName" },
         "value": { "type": "string", "minLength": 1, "maxLength": 200 },
         "source": { "type": "string", "enum": ["user", "inferred"] },
-        "confidence": { "type": "number", "minimum": 0, "maximum": 1 }
-      },
-      "if": { "properties": { "source": { "const": "user" } } },
-      "then": { "not": { "required": ["confidence"] } },
-      "else": { "required": ["confidence"] }
+        "confidence": {
+          "description": "Set on inferred attributes.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
     },
     "AttributeInput": {
       "description": "A user-supplied attribute. Always recorded with source `user`, and overrides an inferred attribute of the same name.",

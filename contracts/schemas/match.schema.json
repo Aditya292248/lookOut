@@ -34,10 +34,7 @@
           "properties": {
             "kind": { "type": "string", "enum": ["submitted_url", "discovery", "rediscovery"] },
             "run_id": { "$ref": "common.schema.json#/$defs/RunId" }
-          },
-          "if": { "properties": { "kind": { "const": "submitted_url" } } },
-          "then": { "not": { "required": ["run_id"] } },
-          "else": { "required": ["run_id"] }
+          }
         }
       }
     },

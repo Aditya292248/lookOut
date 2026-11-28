@@ -95,7 +95,7 @@
           }
         },
         "event": {
-          "description": "The full event. Its event_id equals the top-level event_id (checked by scripts/validate_contracts.py; JSON Schema cannot compare fields).",
+          "description": "The full event. Its event_id equals the top-level event_id.",
           "$ref": "event.schema.json#/$defs/Event"
         }
       }
