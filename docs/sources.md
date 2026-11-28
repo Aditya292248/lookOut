@@ -55,6 +55,8 @@ eBay's Buy APIs page says production use is a Limited Release for eBay partners.
 - If eBay approves, eBay becomes the primary adapter as planned.
 - If eBay refuses, Reverb stays primary, and Best Buy's Products and Open Box APIs (section 3.3) become the second source for new and open-box stock.
 
+**PR 03 acceptance status: partial.** The roadmap asks for the primary and the fallback to be verified. Reverb, the fallback, was verified live. eBay, the primary, is verified from its docs and terms only, and stays unverified until open items O1 and O2 pass. If O2 fails, Reverb becomes the verified primary and eBay drops to "later".
+
 **Why not the others**
 
 - **Rejected: Amazon and Walmart.** Their affiliate terms explicitly ban price tracking and price alerts. Walmart's affiliate API also isn't issuing new keys.
@@ -73,8 +75,8 @@ eBay's Buy APIs page says production use is a Limited Release for eBay partners.
 | Capability | Supported | How | Gaps |
 |---|---|---|---|
 | Discovery | Yes | `GET /buy/browse/v1/item_summary/search`. Takes `q` (up to 100 characters), or `gtin` / `epid` (these can't be combined with `q`), plus `category_ids`. Filters: `conditionIds:{…}`, `buyingOptions:{FIXED_PRICE}`, `price:[..200]` with `priceCurrency:USD`, `deliveryCountry:US`, `deliveryPostalCode:<ZIP>` (returns only items that ship to that ZIP), `itemLocationCountry:US`. `sort=price` sorts on price plus shipping. Up to 200 results per page, 10,000 in total [docs]. | Shipping in search results is an estimate. Lookout re-reads every candidate through refresh before matching. |
-| Refresh | Yes | `GET /buy/browse/v1/item/{item_id}`, or `get_item_by_legacy_id` (which needs `legacy_variation_id` for multi-variation listings). `fieldgroups=COMPACT` returns only the fields that change, such as price and availability [docs]. | eBay's docs don't say which error code an ended item returns. A 404 / `11001` also covers malformed IDs and sandbox/production mix-ups [unverified]. PR 12 must treat `itemEndDate` in the past as a confirmed removal, and a bare 404 as `not_found`, never as a removal on its own. |
-| Price + shipping to ZIP | Yes, per ZIP | Send `X-EBAY-C-ENDUSERCTX: contextualLocation=country%3DUS%2Czip%3D<ZIP>` (URL-encoded). `price` is the item price excluding shipping. `shippingOptions[]` gives `shippingCost`, `shippingCostType` (`FIXED` or `CALCULATED`) and `shipToLocationUsedForEstimate`. For calculated-shipping listings, `shippingOptions` is returned **only** when the header is present [docs]. | If the header is missing, or `shipToLocationUsedForEstimate` doesn't equal `ship_to`, shipping is `unknown` (calculated) or a flat rate (fixed). `taxes[]` gives a jurisdiction and percentage, not an amount, so tax stays `unknown` until PR 23. Local-pickup-only listings: shipping `unknown`. |
+| Refresh | Yes | `GET /buy/browse/v1/item/{item_id}`, or `get_item_by_legacy_id` (which needs `legacy_variation_id` for multi-variation listings). `fieldgroups=COMPACT` returns only the fields that change, such as price and availability [docs]. | eBay's docs don't say which error code an ended item returns. A 404 / `11001` also covers malformed IDs and sandbox/production mix-ups [unverified]. PR 12 must treat `itemEndDate` in the past as a confirmed removal (`removed`). A bare 404 is `error`, a failed read that changes nothing, never a removal on its own. (`not_found` is a source-tools access outcome, not a `ReadOutcome`.) |
+| Price + shipping to ZIP | Yes, per ZIP | Send `X-EBAY-C-ENDUSERCTX: contextualLocation=country%3DUS%2Czip%3D<ZIP>` (URL-encoded). `price` is the item price excluding shipping. `shippingOptions[]` gives `shippingCost`, `shippingCostType` (`FIXED` or `CALCULATED`) and `shipToLocationUsedForEstimate`. For calculated-shipping listings, `shippingOptions` is returned **only** when the header is present [docs]. | Shipping is `observed` only when the header was sent and `shipToLocationUsedForEstimate.postalCode` equals `ship_to`. Otherwise it is `unknown`, **even for `FIXED`**: sellers can set different fixed rates for AK, HI and PR, or exclude locations, so a fixed rate isn't destination-independent. `taxes[]` gives a jurisdiction and percentage, not an amount, so tax stays `unknown` until PR 23. Local-pickup-only listings: shipping `unknown`. |
 | Stock + condition | Yes | `estimatedAvailabilities[].estimatedAvailabilityStatus`: `IN_STOCK`, `LIMITED_STOCK`, `OUT_OF_STOCK`. Also `conditionId`, `condition` and `conditionDescription` [docs]. | `availabilityThreshold` is fixed at 10, so the quantity is coarse (not needed here). Proposed mapping, decided in PR 12: 1000 → `new`; 1500 → `open_box`; 1750 (new with defects) → `condition_unknown`; 2000–2500 → `refurbished`; 2750 → `used`/`like_new`; 3000 → `used` with no grade; 4000/5000/6000 → `used` `very_good`/`good`/`acceptable`; 7000 → `for_parts`. |
 
 **Access basis.**
@@ -86,7 +88,7 @@ eBay's Buy APIs page says production use is a Limited Release for eBay partners.
   - Displayed listing data may be at most six hours older than eBay's site, and other content at most 24 hours. Otherwise you must disclose how stale it is.
   - eBay's written permission is needed to derive site-wide statistics and similar data.
   - Seller arbitrage and automatic repricing against other sites are banned.
-  - Any use that "undermines eBay's business interests" can lead to suspension.
+  - eBay can suspend access for any use it considers against its business interests.
   - The AI and model-training bans found in the agreement are written for "Restricted APIs" (market trends, pricing strategy, AI outputs). Browse doesn't appear to be one of those, but this is a reading, not a confirmation.
   - The agreement doesn't specifically mention price alerts to end users.
 - Buy APIs requirements: https://developer.ebay.com/api-docs/buy/static/buy-requirements.html [live].
@@ -114,7 +116,7 @@ eBay's Buy APIs page says production use is a Limited Release for eBay partners.
 - New listings from dealers, $398–$454 with free continental-US shipping.
 - Used listings graded Mint, Excellent and Very Good, $110–$330 plus $10–$24 shipping.
 
-Three of the first ten results would meet the $200 `item+shipping` cap: $110 + $10.86, $120 + $12.86 and $144 + $10.00.
+Three of the first ten results would meet the $200 `item+shipping` cap once the regional shipping rule below is adopted: $110 + $10.86, $120 + $12.86 and $144 + $10.00.
 
 **Access method.** Official REST API, `https://api.reverb.com/api`, using these headers:
 
@@ -128,9 +130,9 @@ Today's read-only requests worked **without a token** [live]. Lookout should sti
 | Capability | Supported | How | Gaps |
 |---|---|---|---|
 | Discovery | Yes | `GET /api/listings?query=<text>&per_page=…`. `X-Shipping-Region: US_CON` limits results to listings that ship to the continental US. There are also condition and price filters [live for `query` and the header; others docs/unverified]. Each listing has `make` and `model` fields (`Sony`, `WH-1000XM5`) and a `comparison_shopping_page_id` [live]. | No GTIN (`upc_does_not_apply`), so identity relies on model plus attributes. Many listings are dealer bundles, which go through the bundle rules in `pricing.md` 3.3. |
-| Refresh | Yes | `GET /api/listings/{id}` returned the full listing [live]. A non-existent ID returned 404 [live]. | Treat 404 as `not_found`. Treat `state.slug` = `sold`/`ended` as a confirmed removal (to be confirmed in PR 12). |
-| Price + shipping to ZIP | Regional, not per ZIP | `price.amount_cents` and `listing_currency` (`USD`); `tax_included: false`. `shipping.rates[]` gives `region_code` (for example `US_CON`), `rate.amount_cents`, `carrier_calculated` and `destination_postal_code_needed` [live]. | A `US_CON` flat rate is a destination-independent rate for continental-US ZIPs. It counts as `observed` under `pricing.md` section 5. It doesn't apply to AK, HI, PR or military ZIPs: shipping there is `unknown` unless the listing has a matching region. If `carrier_calculated` or `destination_postal_code_needed` is true, shipping is `unknown`. No per-ZIP quote endpoint was found (open item O3). Tax is collected at checkout, so it's `unknown` until PR 23. |
-| Stock + condition | Yes | `state.slug` (`live` …), `inventory`, and `condition.slug`/`display_name`: brand-new, mint, excellent, very-good, good, fair, poor, non-functioning, b-stock [live for live, very-good, mint, excellent, brand-new; the rest docs/unverified]. | Proposed mapping, decided in PR 12: brand-new → `new`; b-stock → `open_box`; mint → `used` `like_new`; excellent → `used` `like_new`; very-good → `very_good`; good → `good`; fair and poor → `acceptable`; non-functioning → `for_parts`. `has_inventory` was `false` on a live single-unit listing, so don't use it for stock. |
+| Refresh | Yes | `GET /api/listings/{id}` returned the full listing [live]. A non-existent ID returned 404 [live]. | A 404 is `error`, a failed read that changes nothing. Only `state.slug` = `sold`/`ended` is a confirmed removal (`removed`; the slugs are to be confirmed in PR 12). |
+| Price + shipping to ZIP | Regional, not per ZIP | `price.amount_cents` and `buyer_price.amount_cents` (equal on the listing checked), `listing_currency` (`USD`); `tax_included: false`. `shipping.rates[]` gives `region_code` (for example `US_CON`), `rate.amount_cents`, `carrier_calculated` and `destination_postal_code_needed` [live]. | Which of `price` and `buyer_price` checkout charges is unconfirmed. PR 12 must check, and record the one checkout charges when they differ (likely `buyer_price`). **Proposed extension to `pricing.md` section 5, which today covers only a *national* flat rate:** a `US_CON` rate is the same for every continental-US ZIP, so it would count as `observed` for those ZIPs. PR 12 must add this rule to `pricing.md` (with a ZIP → state table) before relying on it; until then, Reverb shipping is `unknown`. The rate never applies to AK, HI, PR or military ZIPs: shipping there is `unknown` unless the listing has a matching region. If `carrier_calculated` or `destination_postal_code_needed` is true, shipping is `unknown`. No per-ZIP quote endpoint was found (open item O3). Tax is collected at checkout, so it's `unknown` until PR 23. |
+| Stock + condition | Yes | `state.slug` (`live` …), `inventory`, and `condition.slug`/`display_name`: brand-new, mint, excellent, very-good, good, fair, poor, non-functioning, b-stock [live for live, very-good, mint, excellent, brand-new; the rest docs/unverified]. | Proposed mapping, decided in PR 12. Reverb has six used grades and Lookout has four, so the mapping **rounds down, never up**: brand-new → `new`; b-stock → `open_box`; mint → `used` `like_new`; excellent → `used` `very_good`; very-good → `very_good`; good → `good`; fair and poor → `acceptable`; non-functioning → `for_parts`. `has_inventory` was `false` on a live single-unit listing, so don't use it for stock. |
 
 **Access basis.**
 
@@ -274,7 +276,7 @@ This is the "URL-based `track_target`" path from PR 08 and PR 11. The user hands
 | Source | Access | Discovery | Refresh | Price + shipping to ZIP | Stock | Condition / used grade | Access basis | Verdict |
 |---|---|---|---|---|---|---|---|---|
 | eBay Browse API | Official API, OAuth app token | Yes: text, GTIN, ePID, condition, price and ships-to-ZIP filters | Yes: `getItem`, `COMPACT` | **Yes, per ZIP** via `X-EBAY-C-ENDUSERCTX`; `unknown` without it | Yes | Yes: condition IDs with used grades | API licence allows display. Data at most 6 h stale or disclosed. No mixing with other sources. Production needs EPN approval per operator. | **Primary** |
-| Reverb API | Official API, personal token (worked without one today) | Yes: text, region, condition | Yes: `/listings/{id}` | Regional flat rate (`US_CON`) = observed for continental-US ZIPs; calculated → `unknown` | Yes: `state` | Yes: Mint…Poor, B-stock | API terms allow reasonable apps. Attribution notice, link back, reasonable caching, no ML. | **Fallback** |
+| Reverb API | Official API, personal token (worked without one today) | Yes: text, region, condition | Yes: `/listings/{id}` | Regional flat rate (`US_CON`): observed for continental-US ZIPs once `pricing.md` adopts the proposed regional rule; calculated → `unknown` | Yes: `state` | Yes: Mint…Poor, B-stock | API terms allow reasonable apps. Attribution notice, link back, reasonable caching, no ML. | **Fallback** |
 | Best Buy Products + Open Box API | Official API, key | Yes | Yes | National only | Yes; open box partial | New, open box, refurbished; no used | Terms: 72 h caching, logo, no third-party price analysis. Key may need a company email. | Later |
 | Best Buy product pages (JSON-LD) | Public page, browser | No | Yes (browser) | No → `unknown` | Yes | New only (on this page) | robots.txt allows; heavy bot protection | Later (URL tracking, PR 11) |
 | Amazon Creators API (PA-API 5 retired) | Affiliate API | Yes | Yes | No shipping data | Yes | `Any` / `New` only | Bans price tracking and alerts; ongoing sales requirement | Rejected |
@@ -360,13 +362,15 @@ No accounts were created and no terms were accepted while preparing this page. E
 
 1. Create a personal access token with scope `public` under Reverb account settings, then API & Integrations. Store it as `LOOKOUT_REVERB_TOKEN` or in `%USERPROFILE%\.lookout\reverb.key`.
 2. Verify with `GET https://api.reverb.com/api/listings?query=sony%20wh-1000xm5` and `Authorization: Bearer <token>`. Expect the same fields as the unauthenticated call above.
-3. Open question for PR 12: does Reverb expose a per-postal-code shipping quote for `carrier_calculated` listings? Until it does, those listings have `shipping_unknown`.
+3. Open questions for PR 12:
+   - Does Reverb expose a per-postal-code shipping quote for `carrier_calculated` listings? Until it does, those listings have `shipping_unknown`.
+   - Which of `price` and `buyer_price` does checkout charge when they differ?
 
 **O4. Best Buy key eligibility (only when Best Buy is picked up).**
 
 - Confirm whether developer.bestbuy.com still issues keys to individuals with free email domains.
 - If it does, store the key as `LOOKOUT_BESTBUY_KEY` or in `%USERPROFILE%\.lookout\bestbuy.key`.
-- Verify with `GET https://api.bestbuy.com/v1/products(modelNumber=WH1000XM5/B)?format=json&show=sku,name,salePrice,shippingCost,freeShipping,onlineAvailability,condition&apiKey=<key>`. Expect `products[]` with those fields.
+- Verify with `GET https://api.bestbuy.com/v1/products(sku=6505727)?format=json&show=sku,name,modelNumber,salePrice,shippingCost,freeShipping,onlineAvailability,condition&apiKey=<key>`. SKU 6505727 is the black WH-1000XM5 page checked in 3.7. Querying by SKU avoids putting the `/` of `WH1000XM5/B` inside the query syntax. Expect `products[]` with one entry and those fields.
 - Lookout must never log the URL, because the key is a query parameter.
 
 **O5. Swappa terms (optional).** Read https://swappa.com/terms in a browser. If it allows automated reading of public listing pages, Swappa becomes a candidate for URL tracking through the PR 11 reader.
