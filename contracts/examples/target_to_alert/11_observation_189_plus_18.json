@@ -1,0 +1,44 @@
+{
+  "observation_id": "obs_01JDXM5OBS0001",
+  "offer_id": "off_01JDXM5OFF0001",
+  "observed_at": "2026-12-01T15:12:40Z",
+  "ship_to": {
+    "country": "US",
+    "postal_code": "10001"
+  },
+  "outcome": "ok",
+  "price": {
+    "currency": "USD",
+    "item": {
+      "amount": "189.00",
+      "provenance": "observed"
+    },
+    "shipping": {
+      "amount": "18.00",
+      "provenance": "observed"
+    },
+    "tax": {
+      "amount": null,
+      "provenance": "unknown"
+    },
+    "fees": {
+      "amount": "0.00",
+      "provenance": "observed"
+    },
+    "total": {
+      "amount": null,
+      "provenance": "unknown"
+    }
+  },
+  "availability": "in_stock",
+  "evidence": {
+    "url": "https://marketplace.example/listing/88231",
+    "observed_at": "2026-12-01T15:12:40Z",
+    "method": "json_ld",
+    "snapshot_id": "snp_01JDXM5SNP0001",
+    "excerpts": [
+      "\"offers\": {\"@type\": \"Offer\", \"price\": \"189.00\", \"priceCurrency\": \"USD\", \"availability\": \"https://schema.org/InStock\"}",
+      "\"shippingDetails\": {\"shippingDestination\": {\"addressCountry\": \"US\", \"postalCode\": \"10001\"}, \"shippingRate\": {\"value\": \"18.00\", \"currency\": \"USD\"}}"
+    ]
+  }
+}

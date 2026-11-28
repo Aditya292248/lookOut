@@ -1,0 +1,86 @@
+{
+  "event_id": "evt_01JDXM5EVT0001",
+  "channel_id": "ch_01JDXM5WEBHOOK1",
+  "channel_type": "webhook",
+  "attempt": 1,
+  "sent_at": "2026-12-04T09:30:08Z",
+  "message": {
+    "title": "Under your cap: Sony WH-1000XM5 for $194.00",
+    "text": "Sony WH-1000XM5 (used) on marketplace.example is now $194.00 item+shipping, under your $200.00 cap. Shipping dropped from $18.00 to $5.00; tax is not included.",
+    "link": "https://marketplace.example/listing/88231"
+  },
+  "event": {
+    "event_id": "evt_01JDXM5EVT0001",
+    "type": "constraint_met",
+    "target_id": "tgt_01JDXM5TGT0001",
+    "target_revision": 2,
+    "match_id": "mat_01JDXM5MAT0001",
+    "offer": {
+      "offer_id": "off_01JDXM5OFF0001",
+      "source_id": "marketplace-example",
+      "url": "https://marketplace.example/listing/88231",
+      "title": "Sony WH-1000XM5 Wireless Noise Canceling Headphones - Black (Used)",
+      "seller_name": "audio_resale_nyc",
+      "condition": "used",
+      "availability": "in_stock"
+    },
+    "observation_id": "obs_01JDXM5OBS0002",
+    "occurred_at": "2026-12-04T09:30:06Z",
+    "summary": "Sony WH-1000XM5 (used) on marketplace.example is now $194.00 item+shipping, under your $200.00 cap. Shipping dropped from $18.00 to $5.00; tax is not included.",
+    "data": {
+      "delivered_price": {
+        "currency": "USD",
+        "item": {
+          "amount": "189.00",
+          "provenance": "observed"
+        },
+        "shipping": {
+          "amount": "5.00",
+          "provenance": "observed"
+        },
+        "tax": {
+          "amount": null,
+          "provenance": "unknown"
+        },
+        "fees": {
+          "amount": "0.00",
+          "provenance": "observed"
+        },
+        "total": {
+          "amount": null,
+          "provenance": "unknown"
+        }
+      },
+      "cap_evaluation": {
+        "cap": {
+          "amount": "200.00",
+          "currency": "USD"
+        },
+        "cap_basis": "item+shipping",
+        "basis_total": {
+          "amount": "194.00",
+          "provenance": "observed"
+        },
+        "result": "meets",
+        "unknown_components": []
+      },
+      "previous_cap_evaluation": {
+        "cap": {
+          "amount": "200.00",
+          "currency": "USD"
+        },
+        "cap_basis": "item+shipping",
+        "basis_total": {
+          "amount": "207.00",
+          "provenance": "observed"
+        },
+        "result": "fails",
+        "unknown_components": []
+      },
+      "trigger": "price_change",
+      "changed_components": [
+        "shipping"
+      ]
+    }
+  }
+}

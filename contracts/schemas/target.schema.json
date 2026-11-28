@@ -1,0 +1,222 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Lookout target",
+  "description": "A watch: what to find (spec), the hard constraints an offer must meet, where it ships, and its revision and lifecycle. Persisted in PR 07, created and edited by the lifecycle tools in PR 08, normalized from text in PR 19.",
+  "$defs": {
+    "Target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "target_id",
+        "revision",
+        "lifecycle",
+        "spec",
+        "constraints",
+        "ship_to",
+        "notify_channel_ids",
+        "clarifications",
+        "discovery",
+        "created_at",
+        "updated_at"
+      ],
+      "properties": {
+        "target_id": { "$ref": "common.schema.json#/$defs/TargetId" },
+        "revision": { "$ref": "common.schema.json#/$defs/Revision" },
+        "lifecycle": { "$ref": "#/$defs/Lifecycle" },
+        "spec": { "$ref": "#/$defs/Spec" },
+        "constraints": { "$ref": "#/$defs/Constraints" },
+        "ship_to": { "$ref": "common.schema.json#/$defs/ShipTo" },
+        "notify_channel_ids": {
+          "description": "Tenant-registered notification channels (see notification_channel.schema.json). Empty means the tenant's default channels.",
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 10,
+          "items": { "$ref": "common.schema.json#/$defs/ChannelId" }
+        },
+        "clarifications": {
+          "description": "Open questions that block paid discovery. Empty when the spec is unambiguous.",
+          "type": "array",
+          "maxItems": 10,
+          "items": { "$ref": "#/$defs/Clarification" }
+        },
+        "discovery": { "$ref": "#/$defs/DiscoveryState" },
+        "created_at": { "$ref": "common.schema.json#/$defs/Timestamp" },
+        "updated_at": { "$ref": "common.schema.json#/$defs/Timestamp" },
+        "stopped_at": { "$ref": "common.schema.json#/$defs/Timestamp" },
+        "stop_reason": { "type": "string", "maxLength": 500 }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "lifecycle": { "const": "stopped" } } },
+          "then": { "required": ["stopped_at"] },
+          "else": { "not": { "anyOf": [{ "required": ["stopped_at"] }, { "required": ["stop_reason"] }] } }
+        },
+        {
+          "if": { "properties": { "lifecycle": { "const": "needs_clarification" } } },
+          "then": { "properties": { "clarifications": { "minItems": 1 } } }
+        }
+      ]
+    },
+    "Lifecycle": {
+      "description": "`needs_clarification`: waiting for the assistant to resolve an ambiguity; no paid discovery runs. `active`: watched. `stopped`: terminal; emits nothing further.",
+      "type": "string",
+      "enum": ["needs_clarification", "active", "stopped"]
+    },
+    "Spec": {
+      "description": "Normalized, editable description of the product. User-supplied and inferred attributes are kept apart so an assistant can correct an inference before discovery spends money.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["urls", "attributes"],
+      "properties": {
+        "description": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "urls": {
+          "description": "Listing URLs the user submitted directly.",
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 20,
+          "items": { "$ref": "common.schema.json#/$defs/HttpsUrl" }
+        },
+        "category": { "type": "string", "pattern": "^[a-z0-9_]{1,64}$" },
+        "attributes": {
+          "type": "array",
+          "maxItems": 50,
+          "items": { "$ref": "#/$defs/Attribute" }
+        }
+      }
+    },
+    "AttributeName": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,63}$"
+    },
+    "Attribute": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "value", "source"],
+      "properties": {
+        "name": { "$ref": "#/$defs/AttributeName" },
+        "value": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "source": { "type": "string", "enum": ["user", "inferred"] },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 }
+      },
+      "if": { "properties": { "source": { "const": "user" } } },
+      "then": { "not": { "required": ["confidence"] } },
+      "else": { "required": ["confidence"] }
+    },
+    "AttributeInput": {
+      "description": "A user-supplied attribute. Always recorded with source `user`, and overrides an inferred attribute of the same name.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "value"],
+      "properties": {
+        "name": { "$ref": "#/$defs/AttributeName" },
+        "value": { "type": "string", "minLength": 1, "maxLength": 200 }
+      }
+    },
+    "Clarification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["attribute", "question", "options"],
+      "properties": {
+        "attribute": { "$ref": "#/$defs/AttributeName" },
+        "question": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "options": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 10,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1, "maxLength": 200 }
+        }
+      }
+    },
+    "Constraints": {
+      "description": "Hard constraints. Each one is evaluated against a single offer (PR 14).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cap_basis", "conditions"],
+      "properties": {
+        "max_price": { "$ref": "pricing.schema.json#/$defs/Money" },
+        "cap_basis": { "$ref": "pricing.schema.json#/$defs/CapBasis" },
+        "conditions": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "common.schema.json#/$defs/Condition" }
+        },
+        "exclude_terms": {
+          "description": "Listings whose title contains any of these terms are not matches (e.g. `case only`).",
+          "type": "array",
+          "maxItems": 20,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1, "maxLength": 100 }
+        }
+      }
+    },
+    "ConstraintsInput": {
+      "description": "Constraints as supplied by a caller. Omitted fields take the defaults shown.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "max_price": { "$ref": "pricing.schema.json#/$defs/Money" },
+        "cap_basis": {
+          "$ref": "pricing.schema.json#/$defs/CapBasis",
+          "default": "item+shipping"
+        },
+        "conditions": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "common.schema.json#/$defs/Condition" },
+          "default": ["new"]
+        },
+        "exclude_terms": {
+          "type": "array",
+          "maxItems": 20,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1, "maxLength": 100 }
+        }
+      }
+    },
+    "DiscoveryOptions": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "description": "Run agent discovery. When false, Lookout only watches the submitted URLs.",
+          "type": "boolean",
+          "default": true
+        },
+        "max_spend_usd_cents": {
+          "description": "Caller's ceiling for one discovery run. Lookout promises a bounded overrun, not an exact ceiling (decision 6).",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000
+        }
+      }
+    },
+    "DiscoveryState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "last_run_id"],
+      "properties": {
+        "status": {
+          "description": "`budget_exhausted` is how budget exhaustion is exposed to the caller (PR 18).",
+          "type": "string",
+          "enum": [
+            "not_requested",
+            "waiting_for_clarification",
+            "queued",
+            "running",
+            "completed",
+            "budget_exhausted",
+            "failed"
+          ]
+        },
+        "last_run_id": {
+          "oneOf": [{ "$ref": "common.schema.json#/$defs/RunId" }, { "type": "null" }]
+        },
+        "last_completed_at": { "$ref": "common.schema.json#/$defs/Timestamp" },
+        "next_rediscovery_at": { "$ref": "common.schema.json#/$defs/Timestamp" }
+      }
+    }
+  }
+}

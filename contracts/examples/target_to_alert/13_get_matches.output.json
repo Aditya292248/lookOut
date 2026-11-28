@@ -1,0 +1,96 @@
+{
+  "target_id": "tgt_01JDXM5TGT0001",
+  "target_revision": 2,
+  "matches": [
+    {
+      "match_id": "mat_01JDXM5MAT0001",
+      "target_id": "tgt_01JDXM5TGT0001",
+      "target_revision": 2,
+      "offer": {
+        "offer_id": "off_01JDXM5OFF0001",
+        "source_id": "marketplace-example",
+        "url": "https://marketplace.example/listing/88231",
+        "title": "Sony WH-1000XM5 Wireless Noise Canceling Headphones - Black (Used)",
+        "seller_name": "audio_resale_nyc",
+        "condition": "used",
+        "availability": "in_stock"
+      },
+      "identity_confidence": 0.94,
+      "delivered_price": {
+        "currency": "USD",
+        "item": {
+          "amount": "189.00",
+          "provenance": "observed"
+        },
+        "shipping": {
+          "amount": "18.00",
+          "provenance": "observed"
+        },
+        "tax": {
+          "amount": null,
+          "provenance": "unknown"
+        },
+        "fees": {
+          "amount": "0.00",
+          "provenance": "observed"
+        },
+        "total": {
+          "amount": null,
+          "provenance": "unknown"
+        }
+      },
+      "cap_evaluation": {
+        "cap": {
+          "amount": "200.00",
+          "currency": "USD"
+        },
+        "cap_basis": "item+shipping",
+        "basis_total": {
+          "amount": "207.00",
+          "provenance": "observed"
+        },
+        "result": "fails",
+        "unknown_components": []
+      },
+      "eligibility": {
+        "status": "ineligible",
+        "checks": [
+          {
+            "constraint": "identity",
+            "result": "pass",
+            "detail": "Structured data model WH-1000XM5 matches."
+          },
+          {
+            "constraint": "condition",
+            "result": "pass",
+            "detail": "used is allowed."
+          },
+          {
+            "constraint": "price_cap",
+            "result": "fail",
+            "detail": "$207.00 item+shipping exceeds the $200.00 cap."
+          },
+          {
+            "constraint": "availability",
+            "result": "pass"
+          },
+          {
+            "constraint": "exclude_terms",
+            "result": "pass"
+          }
+        ]
+      },
+      "freshness": {
+        "last_verified_at": "2026-12-01T15:12:40Z",
+        "last_attempt_at": "2026-12-01T15:12:40Z",
+        "last_attempt_outcome": "ok",
+        "stale": false
+      },
+      "found_by": {
+        "kind": "discovery",
+        "run_id": "run_01JDXM5RUN0001"
+      }
+    }
+  ],
+  "next_cursor": null
+}

@@ -1,0 +1,26 @@
+{
+  "run_id": "run_01JDXM5RUN0001",
+  "provider": "openai_agents",
+  "provider_session_id": "sess_8c1e4b2f9a7d",
+  "status": "completed",
+  "candidates": [
+    {
+      "url": "https://marketplace.example/listing/88231",
+      "claimed_identity": {
+        "title": "Sony WH-1000XM5 Wireless Noise Canceling Headphones - Black (Used)",
+        "brand": "Sony",
+        "model": "WH-1000XM5",
+        "variant": "Black",
+        "condition": "used"
+      },
+      "rationale": "Listing structured data names Sony WH-1000XM5; condition used is allowed. The ear-pad listing on the same source was excluded as an accessory."
+    }
+  ],
+  "usage": {
+    "turns": 4,
+    "input_tokens": 31240,
+    "output_tokens": 2210,
+    "spend_usd_cents": 38
+  },
+  "session_deleted": true
+}

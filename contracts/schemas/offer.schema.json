@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Lookout offer and observation",
+  "description": "A seller's listing (offer) and one deterministic read of it (observation). Prices here come only from Lookout's reader or a source adapter, never from a discovery agent. Reader in PR 11, adapters in PR 12, identity and history in PR 13.",
+  "$defs": {
+    "Seller": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind"],
+      "properties": {
+        "seller_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "kind": { "type": "string", "enum": ["retailer", "marketplace_seller", "private_seller"] }
+      }
+    },
+    "Offer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "offer_id",
+        "source_id",
+        "url",
+        "seller",
+        "identity",
+        "condition",
+        "status",
+        "first_seen_at",
+        "last_successful_observation"
+      ],
+      "properties": {
+        "offer_id": { "$ref": "common.schema.json#/$defs/OfferId" },
+        "source_id": { "$ref": "common.schema.json#/$defs/SourceId" },
+        "url": { "$ref": "common.schema.json#/$defs/HttpsUrl" },
+        "seller": { "$ref": "#/$defs/Seller" },
+        "identity": { "$ref": "common.schema.json#/$defs/ProductIdentity" },
+        "condition": { "$ref": "common.schema.json#/$defs/Condition" },
+        "condition_detail": { "type": "string", "maxLength": 200 },
+        "status": {
+          "description": "`removed` only after a confirmed removal; a failed read leaves the status unchanged.",
+          "type": "string",
+          "enum": ["listed", "removed"]
+        },
+        "first_seen_at": { "$ref": "common.schema.json#/$defs/Timestamp" },
+        "last_successful_observation": {
+          "description": "Survives later failed checks (PR 13).",
+          "oneOf": [{ "$ref": "#/$defs/Observation" }, { "type": "null" }]
+        },
+        "last_attempt_at": { "$ref": "common.schema.json#/$defs/Timestamp" },
+        "last_attempt_outcome": { "$ref": "common.schema.json#/$defs/ObservationOutcome" }
+      }
+    },
+    "Observation": {
+      "description": "One read of one offer for one ship-to destination. Only an `ok` outcome carries price and availability.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["observation_id", "offer_id", "observed_at", "ship_to", "outcome", "evidence"],
+      "properties": {
+        "observation_id": { "$ref": "common.schema.json#/$defs/ObservationId" },
+        "offer_id": { "$ref": "common.schema.json#/$defs/OfferId" },
+        "observed_at": { "$ref": "common.schema.json#/$defs/Timestamp" },
+        "ship_to": { "$ref": "common.schema.json#/$defs/ShipTo" },
+        "outcome": { "$ref": "common.schema.json#/$defs/ObservationOutcome" },
+        "price": { "$ref": "pricing.schema.json#/$defs/DeliveredPrice" },
+        "availability": { "$ref": "common.schema.json#/$defs/Availability" },
+        "evidence": { "$ref": "common.schema.json#/$defs/Evidence" },
+        "failure_detail": { "type": "string", "maxLength": 500 }
+      },
+      "if": { "properties": { "outcome": { "const": "ok" } } },
+      "then": {
+        "required": ["price", "availability"],
+        "not": { "required": ["failure_detail"] }
+      },
+      "else": {
+        "not": { "anyOf": [{ "required": ["price"] }, { "required": ["availability"] }] }
+      }
+    }
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "target": {
+    "target_id": "tgt_01JDXM5TGT0001",
+    "revision": 1,
+    "lifecycle": "needs_clarification",
+    "spec": {
+      "description": "Sony WH-1000X noise-cancelling headphones. Used is fine.",
+      "urls": [],
+      "category": "headphones",
+      "attributes": [
+        {
+          "name": "brand",
+          "value": "Sony",
+          "source": "inferred",
+          "confidence": 0.99
+        },
+        {
+          "name": "product_line",
+          "value": "WH-1000X",
+          "source": "inferred",
+          "confidence": 0.95
+        },
+        {
+          "name": "form_factor",
+          "value": "over-ear wireless",
+          "source": "inferred",
+          "confidence": 0.9
+        }
+      ]
+    },
+    "constraints": {
+      "max_price": {
+        "amount": "200.00",
+        "currency": "USD"
+      },
+      "cap_basis": "item+shipping",
+      "conditions": [
+        "new",
+        "refurbished",
+        "used"
+      ]
+    },
+    "ship_to": {
+      "country": "US",
+      "postal_code": "10001"
+    },
+    "notify_channel_ids": [
+      "ch_01JDXM5WEBHOOK1"
+    ],
+    "clarifications": [
+      {
+        "attribute": "model",
+        "question": "Which generation do you want: WH-1000XM4 or WH-1000XM5?",
+        "options": [
+          "WH-1000XM4",
+          "WH-1000XM5"
+        ]
+      }
+    ],
+    "discovery": {
+      "status": "waiting_for_clarification",
+      "last_run_id": null
+    },
+    "created_at": "2026-12-01T15:00:00Z",
+    "updated_at": "2026-12-01T15:00:00Z"
+  },
+  "created": true
+}

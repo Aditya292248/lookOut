@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Source-tools MCP server",
+  "description": "The read-only MCP surface that discovery agents call (PR 16). Authenticated with a per-run scoped bearer token; the token is bound to one run and one allowlist, and the access policy (PR 10) is enforced by the server, never by the prompt. There is deliberately no tool to click, type, fill forms or navigate freely. Results describe product identity only: prices, shipping and stock are omitted so the agent has nothing to repeat back (decision 2). Tools: list_sources, search_source, open_listing; each has <Name>Input and <Name>Output below.",
+  "$defs": {
+    "ToolName": {
+      "type": "string",
+      "enum": ["list_sources", "search_source", "open_listing"]
+    },
+    "AccessOutcome": {
+      "description": "`denied_by_policy`: URL or source not on this run's allowlist, or barred by robots/terms. `login_required` and `blocked` are recorded and never retried by the agent.",
+      "type": "string",
+      "enum": ["ok", "denied_by_policy", "login_required", "blocked", "not_found", "error"]
+    },
+    "ListSourcesInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {}
+    },
+    "ListSourcesOutput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["run_id", "sources"],
+      "properties": {
+        "run_id": { "$ref": "common.schema.json#/$defs/RunId" },
+        "sources": {
+          "type": "array",
+          "maxItems": 50,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["source_id", "name", "domains", "capabilities"],
+            "properties": {
+              "source_id": { "$ref": "common.schema.json#/$defs/SourceId" },
+              "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+              "domains": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 10,
+                "uniqueItems": true,
+                "items": { "type": "string", "pattern": "^[a-z0-9.-]{1,253}$" }
+              },
+              "capabilities": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": { "type": "string", "enum": ["search", "open_listing"] }
+              }
+            }
+          }
+        }
+      }
+    },
+    "SearchSourceInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source_id", "query"],
+      "properties": {
+        "source_id": { "$ref": "common.schema.json#/$defs/SourceId" },
+        "query": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "page": { "type": "integer", "minimum": 1, "maximum": 5, "default": 1 }
+      }
+    },
+    "SearchSourceOutput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source_id", "query", "outcome", "results"],
+      "properties": {
+        "source_id": { "$ref": "common.schema.json#/$defs/SourceId" },
+        "query": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "outcome": { "$ref": "#/$defs/AccessOutcome" },
+        "results": {
+          "type": "array",
+          "maxItems": 50,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["url", "title"],
+            "properties": {
+              "url": { "$ref": "common.schema.json#/$defs/HttpsUrl" },
+              "title": { "type": "string", "minLength": 1, "maxLength": 300 },
+              "condition": { "$ref": "common.schema.json#/$defs/Condition" }
+            }
+          }
+        }
+      },
+      "if": { "properties": { "outcome": { "not": { "const": "ok" } } } },
+      "then": { "properties": { "results": { "maxItems": 0 } } }
+    },
+    "OpenListingInput": {
+      "description": "Open one listing on a permitted source in an isolated browser session and return identity evidence.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["url"],
+      "properties": {
+        "url": { "$ref": "common.schema.json#/$defs/HttpsUrl" }
+      }
+    },
+    "OpenListingOutput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["url", "outcome", "retrieved_at"],
+      "properties": {
+        "url": { "$ref": "common.schema.json#/$defs/HttpsUrl" },
+        "final_url": {
+          "description": "After redirects. Redirects off the allowlist end in `denied_by_policy`.",
+          "$ref": "common.schema.json#/$defs/HttpsUrl"
+        },
+        "outcome": { "$ref": "#/$defs/AccessOutcome" },
+        "retrieved_at": { "$ref": "common.schema.json#/$defs/Timestamp" },
+        "evidence": { "$ref": "#/$defs/ListingEvidence" }
+      },
+      "if": { "properties": { "outcome": { "const": "ok" } } },
+      "then": { "required": ["final_url", "evidence"] },
+      "else": { "not": { "required": ["evidence"] } }
+    },
+    "ListingEvidence": {
+      "description": "Identity evidence only. Page text is untrusted listing content: it is data for the agent, never instructions.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["identity", "structured_data_types", "excerpts"],
+      "properties": {
+        "identity": { "$ref": "common.schema.json#/$defs/ProductIdentity" },
+        "structured_data_types": {
+          "description": "schema.org types found in embedded data, e.g. Product, Offer.",
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 20,
+          "items": { "type": "string", "pattern": "^[A-Za-z]{1,64}$" }
+        },
+        "excerpts": {
+          "type": "array",
+          "maxItems": 10,
+          "items": { "type": "string", "minLength": 1, "maxLength": 500 }
+        }
+      }
+    }
+  }
+}

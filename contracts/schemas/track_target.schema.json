@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MCP tool: track_target",
+  "description": "Public MCP tool. Create a watch from a description, listing URLs, or both. Retrying with the same idempotency_key returns the original target with `created: false`. If the spec is ambiguous the target starts in `needs_clarification` and no paid discovery runs until update_target resolves it.",
+  "$defs": {
+    "Input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["idempotency_key", "spec", "ship_to"],
+      "properties": {
+        "idempotency_key": { "$ref": "common.schema.json#/$defs/IdempotencyKey" },
+        "spec": {
+          "type": "object",
+          "additionalProperties": false,
+          "anyOf": [{ "required": ["description"] }, { "required": ["urls"] }],
+          "properties": {
+            "description": { "type": "string", "minLength": 1, "maxLength": 2000 },
+            "urls": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 20,
+              "uniqueItems": true,
+              "items": { "$ref": "common.schema.json#/$defs/HttpsUrl" }
+            },
+            "attributes": {
+              "type": "array",
+              "maxItems": 50,
+              "items": { "$ref": "target.schema.json#/$defs/AttributeInput" }
+            }
+          }
+        },
+        "constraints": { "$ref": "target.schema.json#/$defs/ConstraintsInput" },
+        "ship_to": { "$ref": "common.schema.json#/$defs/ShipTo" },
+        "discovery": { "$ref": "target.schema.json#/$defs/DiscoveryOptions" },
+        "notify_channel_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 10,
+          "items": { "$ref": "common.schema.json#/$defs/ChannelId" }
+        }
+      }
+    },
+    "Output": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["target", "created"],
+      "properties": {
+        "target": { "$ref": "target.schema.json#/$defs/Target" },
+        "created": {
+          "description": "False when this call replayed an earlier call with the same idempotency_key.",
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

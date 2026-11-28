@@ -1,0 +1,17 @@
+{
+  "source_id": "marketplace-example",
+  "query": "Sony WH-1000XM5",
+  "outcome": "ok",
+  "results": [
+    {
+      "url": "https://marketplace.example/listing/88231",
+      "title": "Sony WH-1000XM5 Wireless Noise Canceling Headphones - Black (Used)",
+      "condition": "used"
+    },
+    {
+      "url": "https://marketplace.example/listing/88502",
+      "title": "Replacement ear pads for Sony WH-1000XM5",
+      "condition": "new"
+    }
+  ]
+}
