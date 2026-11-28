@@ -1,6 +1,6 @@
 {
   "kind": "defaults",
-  "description": "Every vector starts from this target and offer: a Sony WH-1000XM5, used is fine, $200 cap on item+shipping, shipped to 60601; the offer is $189 + $18 shipping, used (good), in stock, no tax shown.",
+  "description": "Every test case starts from this target and offer: a Sony WH-1000XM5, used is fine, $200 cap on item+shipping, shipped to 60601; the offer is $189 + $18 shipping, used (good), in stock, no tax shown.",
   "target": {
     "identity": {
       "model_numbers": ["WH-1000XM5"],

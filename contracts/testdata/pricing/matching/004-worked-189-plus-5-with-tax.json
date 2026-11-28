@@ -1,7 +1,7 @@
 {
   "id": "004-worked-189-plus-5-with-tax",
   "title": "$189 + $5 + $14.07 displayed tax = $208.07 fails",
-  "notes": "194.00 x 0.0725 = 14.065, shown as $14.07. pr23/025 computes it as an estimate.",
+  "notes": "194.00 x 0.0725 = 14.065, shown as $14.07. tax-estimate/025 computes it as an estimate.",
   "spec_sections": ["9.3", "9.4"],
   "kind": "evaluation",
   "input": {

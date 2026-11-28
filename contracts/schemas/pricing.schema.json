@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Lookout matching and pricing",
-  "description": "Contract types for docs/pricing.md (PR 02). Other schemas reference the types in $defs, for example pricing.schema.json#/$defs/DeliveredPrice. The root validates one file in contracts/vectors/pricing/: the shared _defaults.json or one test vector.",
-  "$ref": "#/$defs/PricingVector",
+  "description": "Contract types for docs/pricing.md (PR 02). Other schemas reference the types in $defs, for example pricing.schema.json#/$defs/DeliveredPrice. The root validates one file in contracts/testdata/pricing/: the shared _defaults.json or one test test case.",
+  "$ref": "#/$defs/PricingTestCase",
   "$defs": {
     "Cents": {
       "description": "A non-negative amount in integer US cents.",
@@ -478,7 +478,7 @@
       }
     },
     "TaxRateInput": {
-      "description": "Vector input standing in for PR 23: the tax rates for the target's ship_to and product category. Null means no estimate is available, so tax is unknown unless observed.",
+      "description": "Test case input standing in for PR 23: the tax rates for the target's ship_to and product category. Null means no estimate is available, so tax is unknown unless observed.",
       "type": "object",
       "additionalProperties": false,
       "required": ["rate", "upper_rate", "shipping_taxable", "fees_taxable", "source"],
@@ -529,8 +529,8 @@
       },
       "properties": {"eligible": {"type": "boolean"}, "reasons": {"$ref": "#/$defs/ReasonList"}}
     },
-    "VectorDefaults": {
-      "description": "contracts/vectors/pricing/_defaults.json: the target and offer every vector starts from.",
+    "CaseDefaults": {
+      "description": "contracts/testdata/pricing/_defaults.json: the target and offer every test case starts from.",
       "type": "object",
       "additionalProperties": false,
       "required": ["kind", "target", "offer"],
@@ -541,7 +541,7 @@
         "offer": {"$ref": "#/$defs/OfferObservation"}
       }
     },
-    "EvaluationVector": {
+    "EvaluationCase": {
       "description": "One offer evaluated against one target.",
       "type": "object",
       "additionalProperties": false,
@@ -551,7 +551,7 @@
         "title": {"type": "string", "minLength": 1, "maxLength": 200},
         "notes": {"type": "string", "maxLength": 2000},
         "spec_sections": {
-          "description": "Sections of docs/pricing.md this vector exercises.",
+          "description": "Sections of docs/pricing.md this test case exercises.",
           "type": "array",
           "items": {"type": "string", "pattern": "^[0-9]+(\\.[0-9]+)*$"},
           "minItems": 1
@@ -579,7 +579,7 @@
       }
     },
     "SequenceReadPatch": {
-      "description": "One read in a sequence vector. For an ok read, offer patches the default offer (absent means the default offer).",
+      "description": "One read in a sequence test case. For an ok read, offer patches the default offer (absent means the default offer).",
       "type": "object",
       "additionalProperties": false,
       "required": ["at", "outcome"],
@@ -592,7 +592,7 @@
       "then": {},
       "else": {"properties": {"offer": false}}
     },
-    "SequenceVector": {
+    "SequenceCase": {
       "description": "A series of reads of one offer, checking hysteresis. expected.steps has one entry per read, in order.",
       "type": "object",
       "additionalProperties": false,
@@ -602,7 +602,7 @@
         "title": {"type": "string", "minLength": 1, "maxLength": 200},
         "notes": {"type": "string", "maxLength": 2000},
         "spec_sections": {
-          "description": "Sections of docs/pricing.md this vector exercises.",
+          "description": "Sections of docs/pricing.md this test case exercises.",
           "type": "array",
           "items": {"type": "string", "pattern": "^[0-9]+(\\.[0-9]+)*$"},
           "minItems": 1
@@ -633,11 +633,11 @@
         }
       }
     },
-    "PricingVector": {
+    "PricingTestCase": {
       "oneOf": [
-        {"$ref": "#/$defs/EvaluationVector"},
-        {"$ref": "#/$defs/SequenceVector"},
-        {"$ref": "#/$defs/VectorDefaults"}
+        {"$ref": "#/$defs/EvaluationCase"},
+        {"$ref": "#/$defs/SequenceCase"},
+        {"$ref": "#/$defs/CaseDefaults"}
       ]
     }
   }

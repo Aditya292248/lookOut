@@ -1,11 +1,11 @@
 # Matching and pricing rules
 
-Status: normative for v1 (PR 02). The machine-readable contract is [`contracts/schemas/pricing.schema.json`](../contracts/schemas/pricing.schema.json). The executable examples are in [`contracts/vectors/pricing/`](../contracts/vectors/pricing/), one folder per implementing PR:
+Status: normative for v1 (PR 02). The machine-readable contract is [`contracts/schemas/pricing.schema.json`](../contracts/schemas/pricing.schema.json). The test cases are data files in [`contracts/testdata/pricing/`](../contracts/testdata/pricing/), with one folder per roadmap PR that must first pass them:
 
-- `pr14/`: matching, with tax observed or unknown only.
-- `pr15/`: the event log.
-- `pr23/`: tax estimation.
-- `pr24/`: the full event rules.
+- `matching/`: PR 14, matching, with tax observed or unknown only.
+- `read-failures/`: PR 15, the event log.
+- `tax-estimate/`: PR 23, tax estimation.
+- `notify-once/`: PR 24, the full event rules.
 
 **Deferred to PR 11 and PR 12 (reader and source adapters):** these are not covered here:
 
@@ -45,9 +45,9 @@ The listing is a Sony WH-1000XM5, the product the user asked for. The identity c
 
 The user said "under $200 including shipping". That is a $200 cap on the `item+shipping` basis. The delivered price on that basis is $189 + $18 = $207. $207 > $200, so the cap check returns `fails` with reason `exceeds_cap`. The match is **not eligible**, and no `constraint_met` fires.
 
-Nothing about the match is discarded. When a later read sees shipping drop to $5, the same match evaluates to $194 ≤ $200. It becomes eligible and fires one `constraint_met`. These are roadmap steps 3 and 4, and vectors `001` and `003`.
+Nothing about the match is discarded. When a later read sees shipping drop to $5, the same match evaluates to $194 ≤ $200. It becomes eligible and fires one `constraint_met`. These are roadmap steps 3 and 4, and test cases `001` and `003`.
 
-The reverse also holds. A $19 replacement ear-pad listing is under every cap, but it is not the product, so it never qualifies (vector `014`).
+The reverse also holds. A $19 replacement ear-pad listing is under every cap, but it is not the product, so it never qualifies (test case `014`).
 
 ## 2. Money and arithmetic
 
@@ -57,7 +57,7 @@ The reverse also holds. A $19 replacement ear-pad listing is under every cap, bu
 - **Rounding.** Lookout rounds once, half up, to whole cents, at the final total. "Half up" means half a cent rounds away from zero.
   - Every component other than estimated tax is already whole cents. So rounding the final total is the same as rounding the tax component once, and the tax component is stored already rounded.
   - As a result, the components of a price always add up exactly to its total.
-  - Example: $194.00 × 7.25% = $14.065 → $14.07, total $208.07. Banker's rounding would give $208.06, which is wrong here (vector `025`).
+  - Example: $194.00 × 7.25% = $14.065 → $14.07, total $208.07. Banker's rounding would give $208.06, which is wrong here (test case `025`).
   - Upper bounds are rounded the same way, half up. This matches how retailers round the tax they charge.
 
 ## 3. Product identity
@@ -84,7 +84,7 @@ The listing identity facts (`ListingIdentity`) are:
   - Only the **core** model number is compared. A color or region suffix after the first `/` (as in `WH-1000XM5/B`) is not part of the core. The reader records the suffix as a `variant` attribute, and the identity check compares that like any other attribute.
   - The core is case-folded, then spaces, hyphens, underscores and dots are removed. So `WH-1000XM5`, `wh1000xm5`, `WH 1000 XM5` and `WH-1000XM5/B` are all `WH1000XM5`.
   - Every other character is kept, so `S23` and `S23+` stay different.
-  - The same rule applies to the attributes `model` and `mpn` (vector `023`).
+  - The same rule applies to the attributes `model` and `mpn` (test case `023`).
   - Suffixes without a `/` (for example a trailing color letter) are brand-specific, so the reader splits them (PR 11/12).
 - **GTINs:** keep the digits only, then left-pad with zeros to 14 digits.
 - **Other attribute values:** compared case-insensitively after trimming whitespace.
@@ -103,7 +103,7 @@ Rules are applied in order. The first rule that decides stops the check.
    - The product item then goes through steps 3 and 4. A match found this way has `packaging: bundle`.
    - The price checked is the price of the whole bundle.
 3. **Identifiers.** A model number decides whether it is the product. A GTIN can only confirm it.
-   - **Model-number conflict.** The listing's `model_number` is not among the target's (and the target has some). If the listing's GTIN is also not among the target's: mismatch, `model_mismatch`. This is the generation rule: a WH-1000XM4 is not a WH-1000XM5, however similar the title, price or photos (vector `013`). If the GTIN *is* among the target's, the listing contradicts itself: ambiguous, `identity_conflict` (vector `024`).
+   - **Model-number conflict.** The listing's `model_number` is not among the target's (and the target has some). If the listing's GTIN is also not among the target's: mismatch, `model_mismatch`. This is the generation rule: a WH-1000XM4 is not a WH-1000XM5, however similar the title, price or photos (test case `013`). If the GTIN *is* among the target's, the listing contradicts itself: ambiguous, `identity_conflict` (test case `024`).
    - **Identifier match.** The `model_number` is among the target's, or the `gtin` is among the target's. A GTIN match together with a model number that matches after normalization is a match. If a required attribute is present on the listing and conflicts with the target (the page says XM4, the GTIN says XM5): ambiguous, `identity_conflict`. Otherwise: match, `match_basis: identifier`.
    - **No decision.** A GTIN that is not in the target's list is neither a match nor a mismatch, because GTIN lists are often incomplete. Go on to step 4.
 4. **Attributes.** This step runs only if no identifier decided.
@@ -128,13 +128,13 @@ Rules:
 - Condition unknown: `condition_unknown`.
 - Condition not in `accepted_conditions`, or `for_parts`: `condition_not_accepted`.
 - `used`, the target sets `min_used_grade`, and the grade is unknown: `condition_unknown`.
-- `used`, and the grade is worse than `min_used_grade`: `condition_not_accepted` (vector `017`).
+- `used`, and the grade is worse than `min_used_grade`: `condition_not_accepted` (test case `017`).
 
 ## 5. Currency and `ship_to`
 
 v1 supports US destinations, prices in USD and US sales tax.
 
-- **Currency.** An offer not priced in USD is not eligible, with reason `currency_not_usd`. Lookout does not convert it. Its delivered price and cap evaluation are `null`, because there is no USD amount to compare. It is still tracked and shown (vector `012`).
+- **Currency.** An offer not priced in USD is not eligible, with reason `currency_not_usd`. Lookout does not convert it. Its delivered price and cap evaluation are `null`, because there is no USD amount to compare. It is still tracked and shown (test case `012`).
 - **`ship_to`.** Every target has a `ship_to`: country `US` and a 5-digit ZIP code. Shipping and tax are read for that ZIP. An amount shown for another destination, or for no destination, is not an observation for this ZIP. The exception is a national flat rate that does not depend on the destination, which counts as observed.
 - **Delivery.** If the listing does not ship to `ship_to`, its shipping is **unknown**. So it fails closed on every basis that includes shipping (Q6).
 
@@ -209,8 +209,8 @@ If any part of the base is unknown, the tax is unknown.
 Rules:
 
 - The cap check uses the **upper bound** (section 9), so an estimate can never make an offer qualify that the highest plausible rate would push over the cap.
-- When an offer qualifies using estimated tax, the cap evaluation has `uses_estimate: true`, and its `amount_upper_bound` is the basis total at the highest rate. Notifications say **"qualifies with estimated tax ≤ $X"**, where X is the `upper_bound` of the delivered price's tax component (vector `009`). The wording belongs to the notification layer, not the contract.
-- **States with no statewide sales tax resolve exactly:** Oregon, Montana, New Hampshire and Delaware give `rate = upper_rate = 0` (vector `011`). Alaska has local taxes only, so it resolves exactly only where the local rate for the ZIP is known (Q4). Provenance stays `estimated`, because the category flag is still Lookout's inference.
+- When an offer qualifies using estimated tax, the cap evaluation has `uses_estimate: true`, and its `amount_upper_bound` is the basis total at the highest rate. Notifications say **"qualifies with estimated tax ≤ $X"**, where X is the `upper_bound` of the delivered price's tax component (test case `009`). The wording belongs to the notification layer, not the contract.
+- **States with no statewide sales tax resolve exactly:** Oregon, Montana, New Hampshire and Delaware give `rate = upper_rate = 0` (test case `011`). Alaska has local taxes only, so it resolves exactly only where the local rate for the ZIP is known (Q4). Provenance stays `estimated`, because the category flag is still Lookout's inference.
 - **Marketplace-facilitator laws** mean marketplaces collect tax on used and private-seller listings too. Seller type does not change the estimate.
 - No rate for the ZIP or category: tax is `unknown`.
 
@@ -221,7 +221,7 @@ Rules:
 - `cap_evaluation` is `null`.
 - Eligibility rests on identity, condition, currency and availability alone.
 - Unknown price components do not affect eligibility.
-- The delivered price is still computed and shown (vector `022`).
+- The delivered price is still computed and shown (test case `022`).
 
 ### 9.1 `cap_basis`
 
@@ -231,7 +231,7 @@ Rules:
 | `item+shipping` (default) | `item`, `shipping`, every `fee` |
 | `item+shipping+tax` | `item`, `shipping`, `tax`, every `fee` |
 
-Known fees count on both bases that include shipping. A mandatory fee is part of what the buyer pays before tax (vector `016`, Q3).
+Known fees count on both bases that include shipping. A mandatory fee is part of what the buyer pays before tax (test case `016`, Q3).
 
 ### 9.2 Amounts
 
@@ -243,20 +243,20 @@ The cap evaluation computes three amounts over the included components:
 
 ### 9.3 Result
 
-The cap is **inclusive**: $200.00 meets a $200.00 cap (vector `010`). The rules are applied in order:
+The cap is **inclusive**: $200.00 meets a $200.00 cap (test case `010`). The rules are applied in order:
 
 1. If `known_amount` > cap, the result is **`fails`**, with reason `exceeds_cap`. Add a `<kind>_unknown` reason for each included component that is unknown. The offer fails whatever the unknowns and estimates turn out to be.
 2. If any included component is unknown, the result is **`unknown`**. Add one reason per unknown kind: `item_unknown`, `shipping_unknown`, `tax_unknown` or `fee_unknown`.
 3. If `amount_upper_bound` ≤ cap, the result is **`meets`**, with no reasons. If an estimate was included, `uses_estimate` is true.
-4. Otherwise an estimate may push the total over the cap, and the result is **`unknown`** with reason `estimated_tax_upper_bound_exceeds_cap` (vector `008`). This is fail closed: the offer might qualify, but Lookout cannot show that it does. PR 23 MAY add a lower rate, which would make some of these cases `fails`.
+4. Otherwise an estimate may push the total over the cap, and the result is **`unknown`** with reason `estimated_tax_upper_bound_exceeds_cap` (test case `008`). This is fail closed: the offer might qualify, but Lookout cannot show that it does. PR 23 MAY add a lower rate, which would make some of these cases `fails`.
 
 Only `meets` passes. `fails` and `unknown` are both not eligible. The difference matters to the user ("over the cap" versus "can't tell yet") and to hysteresis (section 10). Components outside the basis never affect the result.
 
 ### 9.4 Worked examples (cap $200.00)
 
-In these examples the site displays 7.25% tax for the ZIP, so tax is observed. Vector `025` computes the same tax as an exact PR 23 estimate.
+In these examples the site displays 7.25% tax for the ZIP, so tax is observed. Test case `025` computes the same tax as an exact PR 23 estimate.
 
-| Offer | `item+shipping` | `item+shipping+tax` | Vectors |
+| Offer | `item+shipping` | `item+shipping+tax` | Test cases |
 |---|---|---|---|
 | $189 + $18 shipping | $207.00, `fails` | + $15.01 tax = $222.01, `fails` | 001, 002 |
 | $189 + $5 shipping | $194.00, **`meets`** | + $14.07 tax = $208.07, `fails` | 003, 004 |
@@ -297,7 +297,7 @@ Re-arming depends on state and elapsed time, not on how many reads there were or
 
 - **A read that does not succeed** (`blocked`, `login_required`, `missing_price` or `error`) changes nothing. It fires nothing, and the last evaluation stays as it was, for display.
 - **A successful read** (`ok`, or `removed`, which counts as definitely ineligible). Apply the steps in this order:
-  1. **Cooldown check.** If `armed` is false, `ineligible_since` is set, and the read time minus `ineligible_since` is at least `cooldown_seconds`, set `armed` to true and `ineligible_since` to `null`. This check runs on *every* successful read, eligible or not. So an offer that was last seen over the cap 24 h or more ago re-arms on its next read, however sparse the reads are (vector `027`).
+  1. **Cooldown check.** If `armed` is false, `ineligible_since` is set, and the read time minus `ineligible_since` is at least `cooldown_seconds`, set `armed` to true and `ineligible_since` to `null`. This check runs on *every* successful read, eligible or not. So an offer that was last seen over the cap 24 h or more ago re-arms on its next read, however sparse the reads are (test case `027`).
   2. **Eligible:** set `ineligible_since` to `null`. If `armed` is true, fire `constraint_met` and set `armed` to false.
   3. **Definitely ineligible:**
      - If `armed` is false, the cap result is `fails`, and `known_amount` ≥ cap + margin, set `armed` to true. This is the **margin** rule.
@@ -311,12 +311,12 @@ The cooldown is wall-clock time since the first read that saw the offer definite
 
 All use a cap of $200.00, the `item+shipping` basis, free shipping and the default policy.
 
-- **Flapping:** 199.00 (fires) → 201.00 → 199.50 → 199.00. One event in total: $201.00 is under $205.00, and the reads are hours apart (vector `018`).
-- **Margin boundary:** 199.00 (fires) → 204.99 → 199.00 (no event) → 205.00 (re-arms) → 198.00 (fires) (vector `019`).
-- **Cooldown:** 199.00 (fires) → 201.00 at +1 h → blocked at +12 h → 201.00 at +25 h (re-arms) → 199.00 at +26 h (fires) (vector `020`).
-- **Reads that do not succeed** (the PR 15 replay): 219.00 → blocked → 189.00 (fires) → error → login required → 189.00 → missing price → shipping unknown → 189.00. One event and no removal (vector `021`).
-- **Removal:** 199.00 (fires) → removed at +1 h → removed at +26 h (re-arms) → 199.00 at +27 h (fires) (vector `026`).
-- **Sparse reads:** 199.00 (fires) → 201.00 at +30 h (the cooldown starts) → 199.00 at +60 h (30 h later: re-arms and fires) (vector `027`).
+- **Flapping:** 199.00 (fires) → 201.00 → 199.50 → 199.00. One event in total: $201.00 is under $205.00, and the reads are hours apart (test case `018`).
+- **Margin boundary:** 199.00 (fires) → 204.99 → 199.00 (no event) → 205.00 (re-arms) → 198.00 (fires) (test case `019`).
+- **Cooldown:** 199.00 (fires) → 201.00 at +1 h → blocked at +12 h → 201.00 at +25 h (re-arms) → 199.00 at +26 h (fires) (test case `020`).
+- **Reads that do not succeed** (the PR 15 replay): 219.00 → blocked → 189.00 (fires) → error → login required → 189.00 → missing price → shipping unknown → 189.00. One event and no removal (test case `021`).
+- **Removal:** 199.00 (fires) → removed at +1 h → removed at +26 h (re-arms) → 199.00 at +27 h (fires) (test case `026`).
+- **Sparse reads:** 199.00 (fires) → 201.00 at +30 h (the cooldown starts) → 199.00 at +60 h (30 h later: re-arms and fires) (test case `027`).
 
 Hysteresis is per offer, so two different offers that both qualify each fire once. PR 22 and PR 24 decide how these are grouped into notifications.
 
