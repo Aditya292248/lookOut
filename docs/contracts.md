@@ -86,8 +86,8 @@ Callers need not normalize model numbers. PR 02 compares them after its own norm
 
 1. **Create and clarify (steps 01–04).** `track_target` asks for Sony WH-1000X headphones under $200 (`20000` cents) `item+shipping`, ship to 60601. The model is ambiguous, so the assistant clarifies with `update_target`.
 2. **Discovery (steps 05–10).** The discovery request goes out, the agent makes source-tool calls, and the discovery response comes back with one candidate URL. The provider session is deleted.
-3. **First read (steps 11–13).** Lookout's reader sees item 18900 + shipping 1800 cents. `get_matches` shows $207.00 `item+shipping` failing the cap (`exceeds_cap`), as in PR 02 vector `pr14/001`. Tax is not displayed, so it is unknown and the delivered total is null, but tax is outside this basis.
-4. **The change (steps 14–15).** A scheduled read sees shipping drop to 500 cents. One `constraint_met` event follows: $194.00 meets the cap, as in vector `pr14/003`.
+3. **First read (steps 11–13).** Lookout's reader sees item 18900 + shipping 1800 cents. `get_matches` shows $207.00 `item+shipping` failing the cap (`exceeds_cap`), as in PR 02 test case `matching/001`. Tax is not displayed, so it is unknown and the delivered total is null, but tax is outside this basis.
+4. **The change (steps 14–15).** A scheduled read sees shipping drop to 500 cents. One `constraint_met` event follows: $194.00 meets the cap, as in test case `matching/003`.
 5. **Delivery (steps 16–18).** The assistant reads the event through `get_events`. The webhook body carries the same `event_id`.
 6. **Wrap-up (steps 19–24).** `report_feedback`, `list_targets`, `stop_tracking`.
 

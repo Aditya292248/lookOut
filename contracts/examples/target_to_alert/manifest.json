@@ -65,7 +65,7 @@
       "step": 11,
       "file": "11_observation_189_plus_18.json",
       "schema": "offer.schema.json#/$defs/Observation",
-      "description": "Lookout's own reader opens the candidate and records what the listing shows for ZIP 60601: item 18900 and shipping 1800 cents (PR 02 vector pr14/001). No tax is displayed before checkout."
+      "description": "Lookout's own reader opens the candidate and records what the listing shows for ZIP 60601: item 18900 and shipping 1800 cents (PR 02 test case matching/001). No tax is displayed before checkout."
     },
     {
       "step": 12,
@@ -77,19 +77,19 @@
       "step": 13,
       "file": "13_get_matches.output.json",
       "schema": "get_matches.schema.json#/$defs/Output",
-      "description": "Matches PR 02 vector pr14/001: identity matches, $207.00 item+shipping exceeds the $200.00 cap (exceeds_cap). Tax is unknown but outside this cap basis. Lookout keeps watching."
+      "description": "Matches PR 02 test case matching/001: identity matches, $207.00 item+shipping exceeds the $200.00 cap (exceeds_cap). Tax is unknown but outside this cap basis. Lookout keeps watching."
     },
     {
       "step": 14,
       "file": "14_observation_189_plus_5.json",
       "schema": "offer.schema.json#/$defs/Observation",
-      "description": "Days later a scheduled worker re-reads the offer with no model call: shipping is now 500 cents (PR 02 vector pr14/003)."
+      "description": "Days later a scheduled worker re-reads the offer with no model call: shipping is now 500 cents (PR 02 test case matching/003)."
     },
     {
       "step": 15,
       "file": "15_event_constraint_met.json",
       "schema": "event.schema.json#/$defs/Event",
-      "description": "One constraint_met event; its evaluation matches PR 02 vector pr14/003 ($194.00 item+shipping meets the cap). Its event_id is stable across every delivery."
+      "description": "One constraint_met event; its evaluation matches PR 02 test case matching/003 ($194.00 item+shipping meets the cap). Its event_id is stable across every delivery."
     },
     {
       "step": 16,
