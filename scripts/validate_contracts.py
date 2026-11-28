@@ -95,8 +95,11 @@ def main():
     for step in steps:
         payload = payloads[step["file"]] = load(EXAMPLE / step["file"])
         errs = errors(step["schema"], payload)
-        check(f"{step['file']} against {step['schema']}", not errs,
-              "".join(f"\n        {e.json_path}: {e.message[:200]}" for e in errs))
+        check(
+            f"{step['file']} against {step['schema']}",
+            not errs,
+            "".join(f"\n        {e.json_path}: {e.message[:200]}" for e in errs),
+        )
 
     # 3. Core rules: each payload below must be rejected.
     def mutate(file, change):
@@ -104,20 +107,45 @@ def main():
         change(payload)
         return payload
 
-    candidate = lambda p: p["candidates"][0]
+    def candidate(p):
+        return p["candidates"][0]
+
     negatives = [
-        ("discovery candidate with a price", "discovery_provider.schema.json#/$defs/Response",
-         mutate("10_discovery_response.json", lambda p: candidate(p).update(price={"amount_cents": 18900, "currency": "USD"}))),
-        ("discovery candidate with in_stock", "discovery_provider.schema.json#/$defs/Response",
-         mutate("10_discovery_response.json", lambda p: candidate(p).update(in_stock=True))),
-        ("open_listing with a click action", "source_tools.schema.json#/$defs/OpenListingInput",
-         mutate("08_source_tools.open_listing.input.json", lambda p: p.update(action="click"))),
-        ("track_target without idempotency_key", "track_target.schema.json#/$defs/Input",
-         mutate("01_track_target.input.json", lambda p: p.pop("idempotency_key"))),
-        ("GTIN with letters", "track_target.schema.json#/$defs/Input",
-         mutate("01_track_target.input.json", lambda p: p["spec"].update(gtins=["01234567890A"]))),
-        ("blocked observation carrying listing data", "offer.schema.json#/$defs/Observation",
-         mutate("11_observation_189_plus_18.json", lambda p: p.update(outcome="blocked"))),
+        (
+            "discovery candidate with a price",
+            "discovery_provider.schema.json#/$defs/Response",
+            mutate(
+                "10_discovery_response.json",
+                lambda p: candidate(p).update(price={"amount_cents": 18900, "currency": "USD"}),
+            ),
+        ),
+        (
+            "discovery candidate with in_stock",
+            "discovery_provider.schema.json#/$defs/Response",
+            mutate("10_discovery_response.json", lambda p: candidate(p).update(in_stock=True)),
+        ),
+        (
+            "open_listing with a click action",
+            "source_tools.schema.json#/$defs/OpenListingInput",
+            mutate("08_source_tools.open_listing.input.json", lambda p: p.update(action="click")),
+        ),
+        (
+            "track_target without idempotency_key",
+            "track_target.schema.json#/$defs/Input",
+            mutate("01_track_target.input.json", lambda p: p.pop("idempotency_key")),
+        ),
+        (
+            "GTIN with letters",
+            "track_target.schema.json#/$defs/Input",
+            mutate(
+                "01_track_target.input.json", lambda p: p["spec"].update(gtins=["01234567890A"])
+            ),
+        ),
+        (
+            "blocked observation carrying listing data",
+            "offer.schema.json#/$defs/Observation",
+            mutate("11_observation_189_plus_18.json", lambda p: p.update(outcome="blocked")),
+        ),
     ]
     for label, ref, payload in negatives:
         errs = errors(ref, payload)
