@@ -15,10 +15,7 @@
       "type": "object",
       "additionalProperties": false,
       "required": ["amount_cents", "currency"],
-      "properties": {
-        "amount_cents": { "$ref": "#/$defs/Cents" },
-        "currency": { "const": "USD" }
-      }
+      "properties": {"amount_cents": {"$ref": "#/$defs/Cents"}, "currency": {"const": "USD"}}
     },
     "CurrencyCode": {
       "description": "ISO 4217 code of the currency a listing is priced in. Anything other than USD makes the offer ineligible.",
@@ -35,10 +32,7 @@
       "type": "string",
       "enum": ["observed", "estimated", "unknown"]
     },
-    "ComponentKind": {
-      "type": "string",
-      "enum": ["item", "shipping", "tax", "fee"]
-    },
+    "ComponentKind": {"type": "string", "enum": ["item", "shipping", "tax", "fee"]},
     "EvidenceRef": {
       "description": "Opaque reference to the evidence record behind an observed amount (PR 11 and PR 13 define storage).",
       "type": "string",
@@ -51,11 +45,11 @@
       "additionalProperties": false,
       "required": ["rate", "upper_rate", "taxable_base", "shipping_taxable", "fees_taxable", "source"],
       "properties": {
-        "rate": { "$ref": "#/$defs/Rate" },
-        "upper_rate": { "$ref": "#/$defs/Rate" },
-        "taxable_base": { "$ref": "#/$defs/Money" },
-        "shipping_taxable": { "type": "boolean" },
-        "fees_taxable": { "type": "boolean" },
+        "rate": {"$ref": "#/$defs/Rate"},
+        "upper_rate": {"$ref": "#/$defs/Rate"},
+        "taxable_base": {"$ref": "#/$defs/Money"},
+        "shipping_taxable": {"type": "boolean"},
+        "fees_taxable": {"type": "boolean"},
         "source": {
           "description": "Rate table and version, or override, that produced the rates.",
           "type": "string",
@@ -70,64 +64,59 @@
       "additionalProperties": false,
       "required": ["kind", "amount", "provenance", "evidence_ref"],
       "properties": {
-        "kind": { "$ref": "#/$defs/ComponentKind" },
-        "amount": {
-          "oneOf": [{ "$ref": "#/$defs/Money" }, { "type": "null" }]
-        },
-        "provenance": { "$ref": "#/$defs/Provenance" },
+        "kind": {"$ref": "#/$defs/ComponentKind"},
+        "amount": {"oneOf": [{"$ref": "#/$defs/Money"}, {"type": "null"}]},
+        "provenance": {"$ref": "#/$defs/Provenance"},
         "label": {
           "description": "Required for fees, for example \"Buyer service fee\".",
           "type": "string",
           "minLength": 1,
           "maxLength": 100
         },
-        "evidence_ref": {
-          "oneOf": [{ "$ref": "#/$defs/EvidenceRef" }, { "type": "null" }]
-        },
-        "upper_bound": { "$ref": "#/$defs/Money" },
-        "estimate": { "$ref": "#/$defs/TaxEstimate" }
+        "evidence_ref": {"oneOf": [{"$ref": "#/$defs/EvidenceRef"}, {"type": "null"}]},
+        "upper_bound": {"$ref": "#/$defs/Money"},
+        "estimate": {"$ref": "#/$defs/TaxEstimate"}
       },
       "allOf": [
         {
-          "if": { "properties": { "provenance": { "const": "unknown" } } },
-          "then": {
-            "properties": { "amount": { "type": "null" }, "upper_bound": false, "estimate": false }
-          }
+          "if": {"properties": {"provenance": {"const": "unknown"}}},
+          "then": {"properties": {"amount": {"type": "null"}, "upper_bound": false, "estimate": false}}
         },
         {
-          "if": { "properties": { "provenance": { "const": "observed" } } },
+          "if": {"properties": {"provenance": {"const": "observed"}}},
           "then": {
             "properties": {
-              "amount": { "$ref": "#/$defs/Money" },
-              "evidence_ref": { "$ref": "#/$defs/EvidenceRef" },
+              "amount": {"$ref": "#/$defs/Money"},
+              "evidence_ref": {"$ref": "#/$defs/EvidenceRef"},
               "upper_bound": false,
               "estimate": false
             }
           }
         },
         {
-          "if": { "properties": { "provenance": { "const": "estimated" } } },
+          "if": {"properties": {"provenance": {"const": "estimated"}}},
           "then": {
             "required": ["upper_bound", "estimate"],
-            "properties": { "kind": { "const": "tax" }, "amount": { "$ref": "#/$defs/Money" } }
+            "properties": {
+              "kind": {"const": "tax"},
+              "amount": {"$ref": "#/$defs/Money"},
+              "evidence_ref": {"type": "null"}
+            }
           }
         },
         {
-          "if": { "properties": { "kind": { "const": "fee" } } },
-          "then": { "required": ["label"] },
-          "else": { "properties": { "label": false } }
+          "if": {"properties": {"kind": {"const": "fee"}}},
+          "then": {"required": ["label"]},
+          "else": {"properties": {"label": false}}
         }
       ]
     },
     "ShipTo": {
-      "description": "Destination for shipping and tax. Same shape as common.schema.json#/$defs/ShipTo (PR 01).",
+      "description": "Destination for shipping and tax. v1 supports 5-digit US ZIP codes only. Canonical here; PR 01 references it.",
       "type": "object",
       "additionalProperties": false,
       "required": ["country", "postal_code"],
-      "properties": {
-        "country": { "const": "US" },
-        "postal_code": { "type": "string", "pattern": "^[0-9]{5}$" }
-      }
+      "properties": {"country": {"const": "US"}, "postal_code": {"type": "string", "pattern": "^[0-9]{5}$"}}
     },
     "DeliveredPrice": {
       "description": "item + shipping + tax + known fees for one offer and one ship_to, independent of any cap. Exactly one item, shipping and tax component, and zero or more fees. Components add up exactly to the total.",
@@ -135,49 +124,46 @@
       "additionalProperties": false,
       "required": ["ship_to", "components", "total", "total_upper_bound", "complete", "missing"],
       "properties": {
-        "ship_to": { "$ref": "#/$defs/ShipTo" },
+        "ship_to": {"$ref": "#/$defs/ShipTo"},
         "components": {
           "type": "array",
-          "items": { "$ref": "#/$defs/PriceComponent" },
+          "items": {"$ref": "#/$defs/PriceComponent"},
           "maxItems": 13,
           "allOf": [
-            { "contains": { "properties": { "kind": { "const": "item" } } }, "minContains": 1, "maxContains": 1 },
-            { "contains": { "properties": { "kind": { "const": "shipping" } } }, "minContains": 1, "maxContains": 1 },
-            { "contains": { "properties": { "kind": { "const": "tax" } } }, "minContains": 1, "maxContains": 1 }
+            {"contains": {"properties": {"kind": {"const": "item"}}}, "minContains": 1, "maxContains": 1},
+            {"contains": {"properties": {"kind": {"const": "shipping"}}}, "minContains": 1, "maxContains": 1},
+            {"contains": {"properties": {"kind": {"const": "tax"}}}, "minContains": 1, "maxContains": 1}
           ]
         },
         "total": {
           "description": "Sum of all components using point amounts. Null if any component is unknown.",
-          "oneOf": [{ "$ref": "#/$defs/Money" }, { "type": "null" }]
+          "oneOf": [{"$ref": "#/$defs/Money"}, {"type": "null"}]
         },
         "total_upper_bound": {
           "description": "Sum using upper bounds for estimated components. Null if any component is unknown.",
-          "oneOf": [{ "$ref": "#/$defs/Money" }, { "type": "null" }]
+          "oneOf": [{"$ref": "#/$defs/Money"}, {"type": "null"}]
         },
-        "complete": {
-          "description": "True if and only if no component is unknown.",
-          "type": "boolean"
-        },
+        "complete": {"description": "True if and only if no component is unknown.", "type": "boolean"},
         "missing": {
           "description": "Kinds of the unknown components.",
           "type": "array",
-          "items": { "$ref": "#/$defs/ComponentKind" },
+          "items": {"$ref": "#/$defs/ComponentKind"},
           "uniqueItems": true
         }
       },
-      "if": { "properties": { "complete": { "const": true } } },
+      "if": {"properties": {"complete": {"const": true}}},
       "then": {
         "properties": {
-          "total": { "$ref": "#/$defs/Money" },
-          "total_upper_bound": { "$ref": "#/$defs/Money" },
-          "missing": { "maxItems": 0 }
+          "total": {"$ref": "#/$defs/Money"},
+          "total_upper_bound": {"$ref": "#/$defs/Money"},
+          "missing": {"maxItems": 0}
         }
       },
       "else": {
         "properties": {
-          "total": { "type": "null" },
-          "total_upper_bound": { "type": "null" },
-          "missing": { "minItems": 1 }
+          "total": {"type": "null"},
+          "total_upper_bound": {"type": "null"},
+          "missing": {"minItems": 1}
         }
       }
     },
@@ -202,8 +188,6 @@
         "condition_not_accepted",
         "condition_unknown",
         "currency_not_usd",
-        "not_shippable_to_destination",
-        "destination_unknown",
         "not_in_stock",
         "availability_unknown",
         "listing_removed",
@@ -215,19 +199,14 @@
         "estimated_tax_upper_bound_exceeds_cap"
       ]
     },
-    "ReasonList": {
-      "type": "array",
-      "items": { "$ref": "#/$defs/ReasonCode" },
-      "uniqueItems": true
-    },
+    "ReasonList": {"type": "array", "items": {"$ref": "#/$defs/ReasonCode"}, "uniqueItems": true},
     "CapEvaluation": {
-      "description": "A delivered price checked against a cap on a cap_basis. The cap is inclusive. The check uses the upper bound of estimates.",
+      "description": "A delivered price checked against a cap on a cap_basis. The cap is inclusive. The check uses the upper bound of estimates. Null (on OfferEvaluation) when the target has no max_price.",
       "type": "object",
       "additionalProperties": false,
       "required": [
         "cap",
         "cap_basis",
-        "included",
         "known_amount",
         "amount",
         "amount_upper_bound",
@@ -236,99 +215,76 @@
         "uses_estimate"
       ],
       "properties": {
-        "cap": { "$ref": "#/$defs/Money" },
-        "cap_basis": { "$ref": "#/$defs/CapBasis" },
-        "included": {
-          "description": "Component kinds the basis includes.",
-          "type": "array",
-          "items": { "$ref": "#/$defs/ComponentKind" },
-          "uniqueItems": true,
-          "minItems": 1
-        },
+        "cap": {"$ref": "#/$defs/Money"},
+        "cap_basis": {"$ref": "#/$defs/CapBasis"},
         "known_amount": {
-          "description": "Sum of the included components whose amount is known, using point estimates. A lower bound on the basis total.",
+          "description": "Sum of the included components that are observed. Estimated and unknown components count as zero. A lower bound on the basis total.",
           "$ref": "#/$defs/Money"
         },
         "amount": {
           "description": "Basis total using point estimates. Null if an included component is unknown.",
-          "oneOf": [{ "$ref": "#/$defs/Money" }, { "type": "null" }]
+          "oneOf": [{"$ref": "#/$defs/Money"}, {"type": "null"}]
         },
         "amount_upper_bound": {
           "description": "Basis total using upper bounds. Null if an included component is unknown. Compared with the cap.",
-          "oneOf": [{ "$ref": "#/$defs/Money" }, { "type": "null" }]
+          "oneOf": [{"$ref": "#/$defs/Money"}, {"type": "null"}]
         },
-        "result": {
-          "type": "string",
-          "enum": ["meets", "fails", "unknown"]
-        },
-        "reasons": { "$ref": "#/$defs/ReasonList" },
-        "uses_estimate": {
-          "description": "True if an included component is estimated.",
-          "type": "boolean"
-        },
-        "qualifier": {
-          "description": "Required exactly when result is meets and uses_estimate is true. X is the tax upper bound.",
-          "type": "string",
-          "pattern": "^qualifies with estimated tax ≤ \\$[0-9]+\\.[0-9]{2}$"
+        "result": {"type": "string", "enum": ["meets", "fails", "unknown"]},
+        "reasons": {"$ref": "#/$defs/ReasonList"},
+        "uses_estimate": {"description": "True if an included component is estimated.", "type": "boolean"},
+        "estimated_tax_upper_bound": {
+          "description": "Present exactly when result is meets and uses_estimate is true. Notifications render it as \"qualifies with estimated tax ≤ $X\".",
+          "$ref": "#/$defs/Money"
         }
       },
       "allOf": [
         {
-          "if": { "properties": { "result": { "const": "meets" } } },
+          "if": {"properties": {"result": {"const": "meets"}}},
           "then": {
             "properties": {
-              "reasons": { "maxItems": 0 },
-              "amount": { "$ref": "#/$defs/Money" },
-              "amount_upper_bound": { "$ref": "#/$defs/Money" }
+              "reasons": {"maxItems": 0},
+              "amount": {"$ref": "#/$defs/Money"},
+              "amount_upper_bound": {"$ref": "#/$defs/Money"}
             }
           },
-          "else": {
-            "properties": { "reasons": { "minItems": 1 } }
-          }
+          "else": {"properties": {"reasons": {"minItems": 1}}}
         },
         {
-          "if": { "properties": { "result": { "const": "fails" } } },
-          "then": {
-            "properties": { "reasons": { "contains": { "const": "exceeds_cap" } } }
-          }
+          "if": {"properties": {"result": {"const": "fails"}}},
+          "then": {"properties": {"reasons": {"contains": {"const": "exceeds_cap"}}}}
         },
         {
-          "if": {
-            "properties": { "result": { "const": "meets" }, "uses_estimate": { "const": true } }
-          },
-          "then": { "required": ["qualifier"] },
-          "else": { "properties": { "qualifier": false } }
+          "if": {"properties": {"result": {"const": "meets"}, "uses_estimate": {"const": true}}},
+          "then": {"required": ["estimated_tax_upper_bound"]},
+          "else": {"properties": {"estimated_tax_upper_bound": false}}
         }
       ]
     },
     "Condition": {
-      "description": "Listing condition, best first. Superset of common.schema.json#/$defs/Condition (PR 01) by for_parts, which is never acceptable.",
+      "description": "Listing condition, best first. for_parts is recognized so it can be rejected; it is never acceptable. Canonical here; PR 01 references it.",
       "type": "string",
       "enum": ["new", "open_box", "refurbished", "used", "for_parts"]
     },
-    "AcceptableCondition": {
-      "type": "string",
-      "enum": ["new", "open_box", "refurbished", "used"]
-    },
+    "AcceptableCondition": {"type": "string", "enum": ["new", "open_box", "refurbished", "used"]},
     "UsedGrade": {
       "description": "Grade of a used listing, best first.",
       "type": "string",
       "enum": ["like_new", "very_good", "good", "acceptable"]
     },
     "Availability": {
-      "description": "Same values as common.schema.json#/$defs/Availability (PR 01).",
+      "description": "Whether the offer can be bought now for delivery to the target's ship_to. A listing that does not deliver to ship_to is out_of_stock for it. Canonical here; PR 01 references it.",
       "type": "string",
       "enum": ["in_stock", "out_of_stock", "preorder", "unknown"]
     },
     "ReadOutcome": {
-      "description": "Result of one read. Same values as common.schema.json#/$defs/ObservationOutcome (PR 01). Only ok is evaluated. removed is a confirmed removal. The others change nothing.",
+      "description": "Result of one read. Only ok is evaluated. removed is a confirmed removal. blocked, login_required, missing_price and error change nothing (decision 7). Canonical here; PR 01 references it.",
       "type": "string",
       "enum": ["ok", "blocked", "login_required", "missing_price", "removed", "error"]
     },
     "AttributeMap": {
       "type": "object",
       "maxProperties": 20,
-      "additionalProperties": { "type": "string", "minLength": 1, "maxLength": 200 }
+      "additionalProperties": {"type": "string", "minLength": 1, "maxLength": 200}
     },
     "TargetIdentity": {
       "description": "The identity part of a target spec that the identity rules read (docs/pricing.md section 3).",
@@ -339,24 +295,20 @@
         "model_numbers": {
           "description": "Every accepted model number or MPN, including accepted color or region variants.",
           "type": "array",
-          "items": { "type": "string", "minLength": 1, "maxLength": 64 },
+          "items": {"type": "string", "minLength": 1, "maxLength": 64},
           "uniqueItems": true
         },
         "gtins": {
           "description": "Accepted GTINs. May be incomplete.",
           "type": "array",
-          "items": { "type": "string", "pattern": "^[0-9]{8,14}$" },
+          "items": {"type": "string", "pattern": "^[0-9]{8,14}$"},
           "uniqueItems": true
         },
         "attributes": {
           "description": "Required attributes, used when the listing has no deciding identifier.",
           "$ref": "#/$defs/AttributeMap"
         },
-        "bundles": {
-          "type": "string",
-          "enum": ["accept", "reject"],
-          "default": "accept"
-        }
+        "bundles": {"type": "string", "enum": ["accept", "reject"], "default": "accept"}
       }
     },
     "BundleItem": {
@@ -364,12 +316,12 @@
       "additionalProperties": false,
       "required": ["role", "description", "quantity"],
       "properties": {
-        "role": { "type": "string", "enum": ["product", "accessory", "service", "other_product"] },
-        "description": { "type": "string", "minLength": 1, "maxLength": 200 },
-        "quantity": { "type": "integer", "minimum": 1 },
-        "model_number": { "type": "string", "minLength": 1, "maxLength": 64 },
-        "gtin": { "type": "string", "pattern": "^[0-9]{8,14}$" },
-        "attributes": { "$ref": "#/$defs/AttributeMap" }
+        "role": {"type": "string", "enum": ["product", "accessory", "service", "other_product"]},
+        "description": {"type": "string", "minLength": 1, "maxLength": 200},
+        "quantity": {"type": "integer", "minimum": 1},
+        "model_number": {"type": "string", "minLength": 1, "maxLength": 64},
+        "gtin": {"type": "string", "pattern": "^[0-9]{8,14}$"},
+        "attributes": {"$ref": "#/$defs/AttributeMap"}
       }
     },
     "ListingIdentity": {
@@ -378,50 +330,46 @@
       "additionalProperties": false,
       "required": ["role", "quantity"],
       "properties": {
-        "role": { "type": "string", "enum": ["product", "accessory", "bundle", "multipack", "unknown"] },
-        "title": { "type": "string", "minLength": 1, "maxLength": 300 },
-        "quantity": { "type": "integer", "minimum": 1 },
-        "model_number": { "type": "string", "minLength": 1, "maxLength": 64 },
-        "gtin": { "type": "string", "pattern": "^[0-9]{8,14}$" },
-        "attributes": { "$ref": "#/$defs/AttributeMap" },
+        "role": {"type": "string", "enum": ["product", "accessory", "bundle", "multipack", "unknown"]},
+        "title": {"type": "string", "minLength": 1, "maxLength": 300},
+        "quantity": {"type": "integer", "minimum": 1},
+        "model_number": {"type": "string", "minLength": 1, "maxLength": 64},
+        "gtin": {"type": "string", "pattern": "^[0-9]{8,14}$"},
+        "attributes": {"$ref": "#/$defs/AttributeMap"},
         "bundle_items": {
           "type": "array",
-          "items": { "$ref": "#/$defs/BundleItem" },
+          "items": {"$ref": "#/$defs/BundleItem"},
           "minItems": 1,
           "maxItems": 20
         }
       },
-      "if": { "properties": { "role": { "const": "bundle" } } },
-      "then": { "required": ["bundle_items"] },
-      "else": { "properties": { "bundle_items": false } }
+      "if": {"properties": {"role": {"const": "bundle"}}},
+      "then": {"required": ["bundle_items"]},
+      "else": {"properties": {"bundle_items": false}}
     },
     "IdentityEvaluation": {
       "type": "object",
       "additionalProperties": false,
       "required": ["result", "match_basis", "packaging", "reasons"],
       "properties": {
-        "result": { "type": "string", "enum": ["match", "mismatch", "ambiguous"] },
-        "match_basis": {
-          "oneOf": [{ "type": "string", "enum": ["identifier", "attributes"] }, { "type": "null" }]
-        },
-        "packaging": {
-          "oneOf": [{ "type": "string", "enum": ["single", "bundle"] }, { "type": "null" }]
-        },
-        "reasons": { "$ref": "#/$defs/ReasonList" }
+        "result": {"type": "string", "enum": ["match", "mismatch", "ambiguous"]},
+        "match_basis": {"oneOf": [{"type": "string", "enum": ["identifier", "attributes"]}, {"type": "null"}]},
+        "packaging": {"oneOf": [{"type": "string", "enum": ["single", "bundle"]}, {"type": "null"}]},
+        "reasons": {"$ref": "#/$defs/ReasonList"}
       },
-      "if": { "properties": { "result": { "const": "match" } } },
+      "if": {"properties": {"result": {"const": "match"}}},
       "then": {
         "properties": {
-          "match_basis": { "type": "string" },
-          "packaging": { "type": "string" },
-          "reasons": { "maxItems": 0 }
+          "match_basis": {"type": "string"},
+          "packaging": {"type": "string"},
+          "reasons": {"maxItems": 0}
         }
       },
       "else": {
         "properties": {
-          "match_basis": { "type": "null" },
-          "packaging": { "type": "null" },
-          "reasons": { "minItems": 1 }
+          "match_basis": {"type": "null"},
+          "packaging": {"type": "null"},
+          "reasons": {"minItems": 1}
         }
       }
     },
@@ -430,42 +378,31 @@
       "additionalProperties": false,
       "required": ["result", "reasons"],
       "properties": {
-        "result": { "type": "string", "enum": ["accepted", "rejected", "unknown"] },
-        "reasons": { "$ref": "#/$defs/ReasonList" }
+        "result": {"type": "string", "enum": ["accepted", "rejected", "unknown"]},
+        "reasons": {"$ref": "#/$defs/ReasonList"}
       },
-      "if": { "properties": { "result": { "const": "accepted" } } },
-      "then": { "properties": { "reasons": { "maxItems": 0 } } },
-      "else": { "properties": { "reasons": { "minItems": 1 } } }
+      "if": {"properties": {"result": {"const": "accepted"}}},
+      "then": {"properties": {"reasons": {"maxItems": 0}}},
+      "else": {"properties": {"reasons": {"minItems": 1}}}
     },
     "OfferEvaluation": {
-      "description": "Every check for one offer against one target revision. eligible is true if and only if reasons is empty. delivered_price and cap_evaluation are null when the offer is not priced in USD.",
+      "description": "Every check for one offer against one target revision. eligible is true if and only if reasons is empty. delivered_price and cap_evaluation are null when the offer is not priced in USD. cap_evaluation is also null when the target has no max_price.",
       "type": "object",
       "additionalProperties": false,
       "required": ["identity", "condition", "delivered_price", "cap_evaluation", "eligible", "reasons"],
       "properties": {
-        "identity": { "$ref": "#/$defs/IdentityEvaluation" },
-        "condition": { "$ref": "#/$defs/ConditionEvaluation" },
-        "delivered_price": {
-          "oneOf": [{ "$ref": "#/$defs/DeliveredPrice" }, { "type": "null" }]
-        },
-        "cap_evaluation": {
-          "oneOf": [{ "$ref": "#/$defs/CapEvaluation" }, { "type": "null" }]
-        },
-        "eligible": { "type": "boolean" },
-        "reasons": {
-          "description": "Every blocking reason from every check.",
-          "$ref": "#/$defs/ReasonList"
-        }
+        "identity": {"$ref": "#/$defs/IdentityEvaluation"},
+        "condition": {"$ref": "#/$defs/ConditionEvaluation"},
+        "delivered_price": {"oneOf": [{"$ref": "#/$defs/DeliveredPrice"}, {"type": "null"}]},
+        "cap_evaluation": {"oneOf": [{"$ref": "#/$defs/CapEvaluation"}, {"type": "null"}]},
+        "eligible": {"type": "boolean"},
+        "reasons": {"description": "Every blocking reason from every check.", "$ref": "#/$defs/ReasonList"}
       },
-      "if": { "properties": { "eligible": { "const": true } } },
+      "if": {"properties": {"eligible": {"const": true}}},
       "then": {
-        "properties": {
-          "reasons": { "maxItems": 0 },
-          "delivered_price": { "$ref": "#/$defs/DeliveredPrice" },
-          "cap_evaluation": { "$ref": "#/$defs/CapEvaluation" }
-        }
+        "properties": {"reasons": {"maxItems": 0}, "delivered_price": {"$ref": "#/$defs/DeliveredPrice"}}
       },
-      "else": { "properties": { "reasons": { "minItems": 1 } } }
+      "else": {"properties": {"reasons": {"minItems": 1}}}
     },
     "HysteresisPolicy": {
       "description": "Re-notification policy (docs/pricing.md section 10). margin = max(rearm_margin_min, round_half_up(cap x rearm_margin_bps / 10000)).",
@@ -473,28 +410,31 @@
       "additionalProperties": false,
       "required": ["rearm_margin_bps", "rearm_margin_min", "cooldown_seconds"],
       "properties": {
-        "rearm_margin_bps": { "type": "integer", "minimum": 0, "maximum": 10000, "default": 250 },
-        "rearm_margin_min": { "$ref": "#/$defs/Money" },
-        "cooldown_seconds": { "type": "integer", "minimum": 0, "default": 86400 }
+        "rearm_margin_bps": {"type": "integer", "minimum": 0, "maximum": 10000, "default": 250},
+        "rearm_margin_min": {"description": "Default 100 cents.", "$ref": "#/$defs/Money"},
+        "cooldown_seconds": {"type": "integer", "minimum": 0, "default": 86400}
       }
     },
     "EvaluationTarget": {
       "description": "The parts of a target revision these rules read. Field names follow target.schema.json (PR 01).",
       "type": "object",
       "additionalProperties": false,
-      "required": ["identity", "accepted_conditions", "max_price", "cap_basis", "ship_to"],
+      "required": ["identity", "accepted_conditions", "cap_basis", "ship_to"],
       "properties": {
-        "identity": { "$ref": "#/$defs/TargetIdentity" },
+        "identity": {"$ref": "#/$defs/TargetIdentity"},
         "accepted_conditions": {
           "type": "array",
-          "items": { "$ref": "#/$defs/AcceptableCondition" },
+          "items": {"$ref": "#/$defs/AcceptableCondition"},
           "uniqueItems": true,
           "minItems": 1
         },
-        "min_used_grade": { "$ref": "#/$defs/UsedGrade" },
-        "max_price": { "$ref": "#/$defs/Money" },
-        "cap_basis": { "$ref": "#/$defs/CapBasis" },
-        "ship_to": { "$ref": "#/$defs/ShipTo" }
+        "min_used_grade": {"$ref": "#/$defs/UsedGrade"},
+        "max_price": {
+          "description": "Optional. Without it the price check is skipped.",
+          "$ref": "#/$defs/Money"
+        },
+        "cap_basis": {"$ref": "#/$defs/CapBasis"},
+        "ship_to": {"$ref": "#/$defs/ShipTo"}
       }
     },
     "ListedComponent": {
@@ -503,45 +443,42 @@
       "additionalProperties": false,
       "required": ["kind", "amount_minor", "evidence_ref"],
       "properties": {
-        "kind": { "$ref": "#/$defs/ComponentKind" },
-        "amount_minor": {
-          "oneOf": [{ "$ref": "#/$defs/Cents" }, { "type": "null" }]
-        },
-        "label": { "type": "string", "minLength": 1, "maxLength": 100 },
-        "evidence_ref": {
-          "oneOf": [{ "$ref": "#/$defs/EvidenceRef" }, { "type": "null" }]
-        }
+        "kind": {"$ref": "#/$defs/ComponentKind"},
+        "amount_minor": {"oneOf": [{"$ref": "#/$defs/Cents"}, {"type": "null"}]},
+        "label": {"type": "string", "minLength": 1, "maxLength": 100},
+        "evidence_ref": {"oneOf": [{"$ref": "#/$defs/EvidenceRef"}, {"type": "null"}]}
       },
-      "if": { "properties": { "kind": { "const": "fee" } } },
-      "then": { "required": ["label"] },
-      "else": { "properties": { "label": false } }
+      "allOf": [
+        {
+          "if": {"properties": {"kind": {"const": "fee"}}},
+          "then": {"required": ["label"]},
+          "else": {"properties": {"label": false}}
+        },
+        {
+          "if": {"properties": {"kind": {"const": "tax"}}},
+          "then": {"properties": {"amount_minor": {"$ref": "#/$defs/Cents"}}}
+        }
+      ]
     },
     "OfferObservation": {
       "description": "Vector input: what a successful read of one offer found for the target's ship_to. Item and shipping are always present (amount may be null). A tax component is present only if the site displayed tax; otherwise tax comes from the tax-rate input or is unknown.",
       "type": "object",
       "additionalProperties": false,
-      "required": ["currency", "identity", "condition", "used_grade", "availability", "ships_to_destination", "components"],
+      "required": ["currency", "identity", "condition", "used_grade", "availability", "components"],
       "properties": {
-        "currency": { "$ref": "#/$defs/CurrencyCode" },
-        "identity": { "$ref": "#/$defs/ListingIdentity" },
-        "condition": {
-          "oneOf": [{ "$ref": "#/$defs/Condition" }, { "type": "null" }]
-        },
-        "used_grade": {
-          "oneOf": [{ "$ref": "#/$defs/UsedGrade" }, { "type": "null" }]
-        },
-        "availability": { "$ref": "#/$defs/Availability" },
-        "ships_to_destination": {
-          "oneOf": [{ "type": "boolean" }, { "type": "null" }]
-        },
+        "currency": {"$ref": "#/$defs/CurrencyCode"},
+        "identity": {"$ref": "#/$defs/ListingIdentity"},
+        "condition": {"oneOf": [{"$ref": "#/$defs/Condition"}, {"type": "null"}]},
+        "used_grade": {"oneOf": [{"$ref": "#/$defs/UsedGrade"}, {"type": "null"}]},
+        "availability": {"$ref": "#/$defs/Availability"},
         "components": {
           "type": "array",
-          "items": { "$ref": "#/$defs/ListedComponent" },
+          "items": {"$ref": "#/$defs/ListedComponent"},
           "maxItems": 13,
           "allOf": [
-            { "contains": { "properties": { "kind": { "const": "item" } } }, "minContains": 1, "maxContains": 1 },
-            { "contains": { "properties": { "kind": { "const": "shipping" } } }, "minContains": 1, "maxContains": 1 },
-            { "contains": { "properties": { "kind": { "const": "tax" } } }, "minContains": 0, "maxContains": 1 }
+            {"contains": {"properties": {"kind": {"const": "item"}}}, "minContains": 1, "maxContains": 1},
+            {"contains": {"properties": {"kind": {"const": "shipping"}}}, "minContains": 1, "maxContains": 1},
+            {"contains": {"properties": {"kind": {"const": "tax"}}}, "minContains": 0, "maxContains": 1}
           ]
         }
       }
@@ -552,11 +489,11 @@
       "additionalProperties": false,
       "required": ["rate", "upper_rate", "shipping_taxable", "fees_taxable", "source"],
       "properties": {
-        "rate": { "$ref": "#/$defs/Rate" },
-        "upper_rate": { "$ref": "#/$defs/Rate" },
-        "shipping_taxable": { "type": "boolean" },
-        "fees_taxable": { "type": "boolean" },
-        "source": { "type": "string", "minLength": 1, "maxLength": 200 }
+        "rate": {"$ref": "#/$defs/Rate"},
+        "upper_rate": {"$ref": "#/$defs/Rate"},
+        "shipping_taxable": {"type": "boolean"},
+        "fees_taxable": {"type": "boolean"},
+        "source": {"type": "string", "minLength": 1, "maxLength": 200}
       }
     },
     "SequenceRead": {
@@ -564,43 +501,42 @@
       "additionalProperties": false,
       "required": ["at", "outcome"],
       "properties": {
-        "at": { "type": "string", "format": "date-time" },
-        "outcome": { "$ref": "#/$defs/ReadOutcome" },
-        "offer": { "$ref": "#/$defs/OfferObservation" }
+        "at": {"type": "string", "format": "date-time"},
+        "outcome": {"$ref": "#/$defs/ReadOutcome"},
+        "offer": {"$ref": "#/$defs/OfferObservation"}
       },
-      "if": { "properties": { "outcome": { "const": "ok" } } },
-      "then": { "required": ["offer"] },
-      "else": { "properties": { "offer": false } }
+      "if": {"properties": {"outcome": {"const": "ok"}}},
+      "then": {"required": ["offer"]},
+      "else": {"properties": {"offer": false}}
     },
     "SequenceStep": {
-      "description": "Expected state after one read. cap_result is null for reads that are not ok. eligible is carried over from the last successful read.",
+      "description": "Expected state after one read. cap_result is null for reads that are not ok (including removed) and when the target has no max_price. eligible is the last successful evaluation, carried over by reads that change nothing.",
       "type": "object",
       "additionalProperties": false,
       "required": ["cap_result", "eligible", "armed", "events"],
       "properties": {
-        "cap_result": {
-          "oneOf": [{ "type": "string", "enum": ["meets", "fails", "unknown"] }, { "type": "null" }]
-        },
-        "eligible": { "oneOf": [{ "type": "boolean" }, { "type": "null" }] },
-        "armed": { "type": "boolean" },
-        "events": {
-          "type": "array",
-          "items": { "type": "string", "enum": ["constraint_met"] },
-          "maxItems": 1
-        }
+        "cap_result": {"oneOf": [{"type": "string", "enum": ["meets", "fails", "unknown"]}, {"type": "null"}]},
+        "eligible": {"oneOf": [{"type": "boolean"}, {"type": "null"}]},
+        "armed": {"type": "boolean"},
+        "events": {"type": "array", "items": {"type": "string", "enum": ["constraint_met"]}, "maxItems": 1}
       }
     },
     "VectorHeader": {
       "type": "object",
-      "required": ["id", "title", "spec_sections", "kind", "input", "expected"],
+      "required": ["id", "title", "required_from_pr", "spec_sections", "kind", "input", "expected"],
       "properties": {
-        "id": { "type": "string", "pattern": "^[0-9]{3}-[a-z0-9-]+$" },
-        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
-        "notes": { "type": "string", "maxLength": 2000 },
+        "id": {"type": "string", "pattern": "^[0-9]{3}-[a-z0-9-]+$"},
+        "title": {"type": "string", "minLength": 1, "maxLength": 200},
+        "required_from_pr": {
+          "description": "The first roadmap PR whose implementation must pass this vector: 14 matching, 15 event log, 23 tax estimation, 24 event rules.",
+          "type": "integer",
+          "enum": [14, 15, 23, 24]
+        },
+        "notes": {"type": "string", "maxLength": 2000},
         "spec_sections": {
           "description": "Sections of docs/pricing.md this vector exercises.",
           "type": "array",
-          "items": { "type": "string", "pattern": "^[0-9]+(\\.[0-9]+)*$" },
+          "items": {"type": "string", "pattern": "^[0-9]+(\\.[0-9]+)*$"},
           "minItems": 1
         }
       }
@@ -611,20 +547,18 @@
       "$ref": "#/$defs/VectorHeader",
       "unevaluatedProperties": false,
       "properties": {
-        "kind": { "const": "evaluation" },
+        "kind": {"const": "evaluation"},
         "input": {
           "type": "object",
           "additionalProperties": false,
           "required": ["target", "tax_rate", "offer"],
           "properties": {
-            "target": { "$ref": "#/$defs/EvaluationTarget" },
-            "tax_rate": {
-              "oneOf": [{ "$ref": "#/$defs/TaxRateInput" }, { "type": "null" }]
-            },
-            "offer": { "$ref": "#/$defs/OfferObservation" }
+            "target": {"$ref": "#/$defs/EvaluationTarget"},
+            "tax_rate": {"oneOf": [{"$ref": "#/$defs/TaxRateInput"}, {"type": "null"}]},
+            "offer": {"$ref": "#/$defs/OfferObservation"}
           }
         },
-        "expected": { "$ref": "#/$defs/OfferEvaluation" }
+        "expected": {"$ref": "#/$defs/OfferEvaluation"}
       }
     },
     "SequenceVector": {
@@ -633,22 +567,19 @@
       "$ref": "#/$defs/VectorHeader",
       "unevaluatedProperties": false,
       "properties": {
-        "kind": { "const": "sequence" },
+        "kind": {"const": "sequence"},
         "input": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["target", "tax_rate", "policy", "reads"],
+          "required": ["target", "tax_rate", "reads"],
           "properties": {
-            "target": { "$ref": "#/$defs/EvaluationTarget" },
-            "tax_rate": {
-              "oneOf": [{ "$ref": "#/$defs/TaxRateInput" }, { "type": "null" }]
+            "target": {"$ref": "#/$defs/EvaluationTarget"},
+            "tax_rate": {"oneOf": [{"$ref": "#/$defs/TaxRateInput"}, {"type": "null"}]},
+            "policy": {
+              "$ref": "#/$defs/HysteresisPolicy",
+              "description": "Optional. Omitted means the defaults in HysteresisPolicy."
             },
-            "policy": { "$ref": "#/$defs/HysteresisPolicy" },
-            "reads": {
-              "type": "array",
-              "items": { "$ref": "#/$defs/SequenceRead" },
-              "minItems": 1
-            }
+            "reads": {"type": "array", "items": {"$ref": "#/$defs/SequenceRead"}, "minItems": 1}
           }
         },
         "expected": {
@@ -656,18 +587,12 @@
           "additionalProperties": false,
           "required": ["steps", "event_count"],
           "properties": {
-            "steps": {
-              "type": "array",
-              "items": { "$ref": "#/$defs/SequenceStep" },
-              "minItems": 1
-            },
-            "event_count": { "type": "integer", "minimum": 0 }
+            "steps": {"type": "array", "items": {"$ref": "#/$defs/SequenceStep"}, "minItems": 1},
+            "event_count": {"type": "integer", "minimum": 0}
           }
         }
       }
     },
-    "PricingVector": {
-      "oneOf": [{ "$ref": "#/$defs/EvaluationVector" }, { "$ref": "#/$defs/SequenceVector" }]
-    }
+    "PricingVector": {"oneOf": [{"$ref": "#/$defs/EvaluationVector"}, {"$ref": "#/$defs/SequenceVector"}]}
   }
 }

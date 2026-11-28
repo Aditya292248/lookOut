@@ -1,51 +1,24 @@
 {
   "id": "001-worked-189-plus-18-item-shipping",
   "title": "$189 + $18 shipping fails a $200 item+shipping cap",
-  "notes": "The listing matches the product (identity passes) but is not eligible. Tax is estimated in the delivered price but is outside this basis.",
-  "spec_sections": [
-    "1.1",
-    "9.3",
-    "9.4"
-  ],
+  "required_from_pr": 14,
+  "notes": "The listing matches the product but is not eligible. Tax is unknown and outside this basis.",
+  "spec_sections": ["1.1", "9.3", "9.4"],
   "kind": "evaluation",
   "input": {
     "target": {
       "identity": {
-        "model_numbers": [
-          "WH-1000XM5"
-        ],
-        "gtins": [
-          "00012345678905"
-        ],
-        "attributes": {
-          "brand": "Sony",
-          "model": "WH-1000XM5"
-        },
+        "model_numbers": ["WH-1000XM5"],
+        "gtins": ["00012345678905"],
+        "attributes": {"brand": "Sony", "model": "WH-1000XM5"},
         "bundles": "accept"
       },
-      "accepted_conditions": [
-        "new",
-        "open_box",
-        "refurbished",
-        "used"
-      ],
-      "max_price": {
-        "amount_cents": 20000,
-        "currency": "USD"
-      },
+      "accepted_conditions": ["new", "open_box", "refurbished", "used"],
+      "max_price": {"amount_cents": 20000, "currency": "USD"},
       "cap_basis": "item+shipping",
-      "ship_to": {
-        "country": "US",
-        "postal_code": "60601"
-      }
+      "ship_to": {"country": "US", "postal_code": "60601"}
     },
-    "tax_rate": {
-      "rate": "0.0725",
-      "upper_rate": "0.0725",
-      "shipping_taxable": true,
-      "fees_taxable": false,
-      "source": "fixture:flat-7.25pct-exact"
-    },
+    "tax_rate": null,
     "offer": {
       "currency": "USD",
       "identity": {
@@ -53,132 +26,53 @@
         "title": "Sony WH-1000XM5 Wireless Noise Canceling Headphones",
         "quantity": 1,
         "model_number": "WH-1000XM5",
-        "attributes": {
-          "brand": "Sony",
-          "model": "WH-1000XM5"
-        }
+        "attributes": {"brand": "Sony", "model": "WH-1000XM5"}
       },
       "condition": "used",
       "used_grade": "good",
       "availability": "in_stock",
-      "ships_to_destination": true,
       "components": [
-        {
-          "kind": "item",
-          "amount_minor": 18900,
-          "evidence_ref": "ev:item"
-        },
-        {
-          "kind": "shipping",
-          "amount_minor": 1800,
-          "evidence_ref": "ev:shipping"
-        }
+        {"kind": "item", "amount_minor": 18900, "evidence_ref": "ev:item"},
+        {"kind": "shipping", "amount_minor": 1800, "evidence_ref": "ev:shipping"}
       ]
     }
   },
   "expected": {
-    "identity": {
-      "result": "match",
-      "match_basis": "identifier",
-      "packaging": "single",
-      "reasons": []
-    },
-    "condition": {
-      "result": "accepted",
-      "reasons": []
-    },
+    "identity": {"result": "match", "match_basis": "identifier", "packaging": "single", "reasons": []},
+    "condition": {"result": "accepted", "reasons": []},
     "delivered_price": {
-      "ship_to": {
-        "country": "US",
-        "postal_code": "60601"
-      },
+      "ship_to": {"country": "US", "postal_code": "60601"},
       "components": [
         {
           "kind": "item",
-          "amount": {
-            "amount_cents": 18900,
-            "currency": "USD"
-          },
+          "amount": {"amount_cents": 18900, "currency": "USD"},
           "provenance": "observed",
           "evidence_ref": "ev:item"
         },
         {
           "kind": "shipping",
-          "amount": {
-            "amount_cents": 1800,
-            "currency": "USD"
-          },
+          "amount": {"amount_cents": 1800, "currency": "USD"},
           "provenance": "observed",
           "evidence_ref": "ev:shipping"
         },
-        {
-          "kind": "tax",
-          "amount": {
-            "amount_cents": 1501,
-            "currency": "USD"
-          },
-          "provenance": "estimated",
-          "evidence_ref": null,
-          "upper_bound": {
-            "amount_cents": 1501,
-            "currency": "USD"
-          },
-          "estimate": {
-            "rate": "0.0725",
-            "upper_rate": "0.0725",
-            "taxable_base": {
-              "amount_cents": 20700,
-              "currency": "USD"
-            },
-            "shipping_taxable": true,
-            "fees_taxable": false,
-            "source": "fixture:flat-7.25pct-exact"
-          }
-        }
+        {"kind": "tax", "amount": null, "provenance": "unknown", "evidence_ref": null}
       ],
-      "total": {
-        "amount_cents": 22201,
-        "currency": "USD"
-      },
-      "total_upper_bound": {
-        "amount_cents": 22201,
-        "currency": "USD"
-      },
-      "complete": true,
-      "missing": []
+      "total": null,
+      "total_upper_bound": null,
+      "complete": false,
+      "missing": ["tax"]
     },
     "cap_evaluation": {
-      "cap": {
-        "amount_cents": 20000,
-        "currency": "USD"
-      },
+      "cap": {"amount_cents": 20000, "currency": "USD"},
       "cap_basis": "item+shipping",
-      "included": [
-        "item",
-        "shipping",
-        "fee"
-      ],
-      "known_amount": {
-        "amount_cents": 20700,
-        "currency": "USD"
-      },
-      "amount": {
-        "amount_cents": 20700,
-        "currency": "USD"
-      },
-      "amount_upper_bound": {
-        "amount_cents": 20700,
-        "currency": "USD"
-      },
+      "known_amount": {"amount_cents": 20700, "currency": "USD"},
+      "amount": {"amount_cents": 20700, "currency": "USD"},
+      "amount_upper_bound": {"amount_cents": 20700, "currency": "USD"},
       "result": "fails",
-      "reasons": [
-        "exceeds_cap"
-      ],
+      "reasons": ["exceeds_cap"],
       "uses_estimate": false
     },
     "eligible": false,
-    "reasons": [
-      "exceeds_cap"
-    ]
+    "reasons": ["exceeds_cap"]
   }
 }

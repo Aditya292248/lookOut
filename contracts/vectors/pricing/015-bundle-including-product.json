@@ -1,42 +1,22 @@
 {
   "id": "015-bundle-including-product",
   "title": "A bundle of the product plus accessories matches, at the whole bundle price",
-  "notes": "The product item has a 12-digit GTIN that equals the target's 14-digit GTIN after zero-padding.",
-  "spec_sections": [
-    "3.2",
-    "3.3"
-  ],
+  "required_from_pr": 14,
+  "notes": "The product item's 12-digit GTIN equals the target's 14-digit GTIN after zero-padding.",
+  "spec_sections": ["3.2", "3.3"],
   "kind": "evaluation",
   "input": {
     "target": {
       "identity": {
-        "model_numbers": [
-          "WH-1000XM5"
-        ],
-        "gtins": [
-          "00012345678905"
-        ],
-        "attributes": {
-          "brand": "Sony",
-          "model": "WH-1000XM5"
-        },
+        "model_numbers": ["WH-1000XM5"],
+        "gtins": ["00012345678905"],
+        "attributes": {"brand": "Sony", "model": "WH-1000XM5"},
         "bundles": "accept"
       },
-      "accepted_conditions": [
-        "new",
-        "open_box",
-        "refurbished",
-        "used"
-      ],
-      "max_price": {
-        "amount_cents": 20000,
-        "currency": "USD"
-      },
+      "accepted_conditions": ["new", "open_box", "refurbished", "used"],
+      "max_price": {"amount_cents": 20000, "currency": "USD"},
       "cap_basis": "item+shipping",
-      "ship_to": {
-        "country": "US",
-        "postal_code": "60601"
-      }
+      "ship_to": {"country": "US", "postal_code": "60601"}
     },
     "tax_rate": null,
     "offer": {
@@ -52,108 +32,50 @@
             "quantity": 1,
             "gtin": "012345678905"
           },
-          {
-            "role": "accessory",
-            "description": "Hard carrying case",
-            "quantity": 1
-          },
-          {
-            "role": "service",
-            "description": "2-year protection plan",
-            "quantity": 1
-          }
+          {"role": "accessory", "description": "Hard carrying case", "quantity": 1},
+          {"role": "service", "description": "2-year protection plan", "quantity": 1}
         ]
       },
       "condition": "new",
       "used_grade": null,
       "availability": "in_stock",
-      "ships_to_destination": true,
       "components": [
-        {
-          "kind": "item",
-          "amount_minor": 19500,
-          "evidence_ref": "ev:item"
-        },
-        {
-          "kind": "shipping",
-          "amount_minor": 0,
-          "evidence_ref": "ev:shipping"
-        }
+        {"kind": "item", "amount_minor": 19500, "evidence_ref": "ev:item"},
+        {"kind": "shipping", "amount_minor": 0, "evidence_ref": "ev:shipping"}
       ]
     }
   },
   "expected": {
-    "identity": {
-      "result": "match",
-      "match_basis": "identifier",
-      "packaging": "bundle",
-      "reasons": []
-    },
-    "condition": {
-      "result": "accepted",
-      "reasons": []
-    },
+    "identity": {"result": "match", "match_basis": "identifier", "packaging": "bundle", "reasons": []},
+    "condition": {"result": "accepted", "reasons": []},
     "delivered_price": {
-      "ship_to": {
-        "country": "US",
-        "postal_code": "60601"
-      },
+      "ship_to": {"country": "US", "postal_code": "60601"},
       "components": [
         {
           "kind": "item",
-          "amount": {
-            "amount_cents": 19500,
-            "currency": "USD"
-          },
+          "amount": {"amount_cents": 19500, "currency": "USD"},
           "provenance": "observed",
           "evidence_ref": "ev:item"
         },
         {
           "kind": "shipping",
-          "amount": {
-            "amount_cents": 0,
-            "currency": "USD"
-          },
+          "amount": {"amount_cents": 0, "currency": "USD"},
           "provenance": "observed",
           "evidence_ref": "ev:shipping"
         },
-        {
-          "kind": "tax",
-          "amount": null,
-          "provenance": "unknown",
-          "evidence_ref": null
-        }
+        {"kind": "tax", "amount": null, "provenance": "unknown", "evidence_ref": null}
       ],
       "total": null,
       "total_upper_bound": null,
       "complete": false,
-      "missing": [
-        "tax"
-      ]
+      "missing": ["tax"]
     },
     "cap_evaluation": {
-      "cap": {
-        "amount_cents": 20000,
-        "currency": "USD"
-      },
+      "cap": {"amount_cents": 20000, "currency": "USD"},
       "cap_basis": "item+shipping",
-      "included": [
-        "item",
-        "shipping",
-        "fee"
-      ],
-      "known_amount": {
-        "amount_cents": 19500,
-        "currency": "USD"
-      },
-      "amount": {
-        "amount_cents": 19500,
-        "currency": "USD"
-      },
-      "amount_upper_bound": {
-        "amount_cents": 19500,
-        "currency": "USD"
-      },
+      "known_amount": {"amount_cents": 19500, "currency": "USD"},
+      "amount": {"amount_cents": 19500, "currency": "USD"},
+      "amount_upper_bound": {"amount_cents": 19500, "currency": "USD"},
       "result": "meets",
       "reasons": [],
       "uses_estimate": false

@@ -1,42 +1,22 @@
 {
   "id": "008-estimated-tax-upper-bound-crosses-cap",
-  "title": "Point estimate is under the cap but the upper bound is over it",
-  "notes": "18200 x 0.0725 = 1319.5 -> 1320 (total 195.20). 18200 x 0.1025 = 1865.5 -> 1866 (total 200.66 > 200.00).",
-  "spec_sections": [
-    "8.2",
-    "9.3"
-  ],
+  "title": "Point estimate under the cap, upper bound over it",
+  "required_from_pr": 23,
+  "notes": "18200 x 0.0725 = 1319.5 -> 1320 (total 195.20). 18200 x 0.1025 = 1865.5 -> 1866 (total 200.66).",
+  "spec_sections": ["8.2", "9.3"],
   "kind": "evaluation",
   "input": {
     "target": {
       "identity": {
-        "model_numbers": [
-          "WH-1000XM5"
-        ],
-        "gtins": [
-          "00012345678905"
-        ],
-        "attributes": {
-          "brand": "Sony",
-          "model": "WH-1000XM5"
-        },
+        "model_numbers": ["WH-1000XM5"],
+        "gtins": ["00012345678905"],
+        "attributes": {"brand": "Sony", "model": "WH-1000XM5"},
         "bundles": "accept"
       },
-      "accepted_conditions": [
-        "new",
-        "open_box",
-        "refurbished",
-        "used"
-      ],
-      "max_price": {
-        "amount_cents": 20000,
-        "currency": "USD"
-      },
+      "accepted_conditions": ["new", "open_box", "refurbished", "used"],
+      "max_price": {"amount_cents": 20000, "currency": "USD"},
       "cap_basis": "item+shipping+tax",
-      "ship_to": {
-        "country": "US",
-        "postal_code": "60601"
-      }
+      "ship_to": {"country": "US", "postal_code": "60601"}
     },
     "tax_rate": {
       "rate": "0.0725",
@@ -52,133 +32,67 @@
         "title": "Sony WH-1000XM5 Wireless Noise Canceling Headphones",
         "quantity": 1,
         "model_number": "WH-1000XM5",
-        "attributes": {
-          "brand": "Sony",
-          "model": "WH-1000XM5"
-        }
+        "attributes": {"brand": "Sony", "model": "WH-1000XM5"}
       },
       "condition": "used",
       "used_grade": "good",
       "availability": "in_stock",
-      "ships_to_destination": true,
       "components": [
-        {
-          "kind": "item",
-          "amount_minor": 18200,
-          "evidence_ref": "ev:item"
-        },
-        {
-          "kind": "shipping",
-          "amount_minor": 0,
-          "evidence_ref": "ev:shipping"
-        }
+        {"kind": "item", "amount_minor": 18200, "evidence_ref": "ev:item"},
+        {"kind": "shipping", "amount_minor": 0, "evidence_ref": "ev:shipping"}
       ]
     }
   },
   "expected": {
-    "identity": {
-      "result": "match",
-      "match_basis": "identifier",
-      "packaging": "single",
-      "reasons": []
-    },
-    "condition": {
-      "result": "accepted",
-      "reasons": []
-    },
+    "identity": {"result": "match", "match_basis": "identifier", "packaging": "single", "reasons": []},
+    "condition": {"result": "accepted", "reasons": []},
     "delivered_price": {
-      "ship_to": {
-        "country": "US",
-        "postal_code": "60601"
-      },
+      "ship_to": {"country": "US", "postal_code": "60601"},
       "components": [
         {
           "kind": "item",
-          "amount": {
-            "amount_cents": 18200,
-            "currency": "USD"
-          },
+          "amount": {"amount_cents": 18200, "currency": "USD"},
           "provenance": "observed",
           "evidence_ref": "ev:item"
         },
         {
           "kind": "shipping",
-          "amount": {
-            "amount_cents": 0,
-            "currency": "USD"
-          },
+          "amount": {"amount_cents": 0, "currency": "USD"},
           "provenance": "observed",
           "evidence_ref": "ev:shipping"
         },
         {
           "kind": "tax",
-          "amount": {
-            "amount_cents": 1320,
-            "currency": "USD"
-          },
+          "amount": {"amount_cents": 1320, "currency": "USD"},
           "provenance": "estimated",
           "evidence_ref": null,
-          "upper_bound": {
-            "amount_cents": 1866,
-            "currency": "USD"
-          },
+          "upper_bound": {"amount_cents": 1866, "currency": "USD"},
           "estimate": {
             "rate": "0.0725",
             "upper_rate": "0.1025",
-            "taxable_base": {
-              "amount_cents": 18200,
-              "currency": "USD"
-            },
+            "taxable_base": {"amount_cents": 18200, "currency": "USD"},
             "shipping_taxable": true,
             "fees_taxable": false,
             "source": "fixture:7.25pct-local-uncertain-max-10.25pct"
           }
         }
       ],
-      "total": {
-        "amount_cents": 19520,
-        "currency": "USD"
-      },
-      "total_upper_bound": {
-        "amount_cents": 20066,
-        "currency": "USD"
-      },
+      "total": {"amount_cents": 19520, "currency": "USD"},
+      "total_upper_bound": {"amount_cents": 20066, "currency": "USD"},
       "complete": true,
       "missing": []
     },
     "cap_evaluation": {
-      "cap": {
-        "amount_cents": 20000,
-        "currency": "USD"
-      },
+      "cap": {"amount_cents": 20000, "currency": "USD"},
       "cap_basis": "item+shipping+tax",
-      "included": [
-        "item",
-        "shipping",
-        "tax",
-        "fee"
-      ],
-      "known_amount": {
-        "amount_cents": 19520,
-        "currency": "USD"
-      },
-      "amount": {
-        "amount_cents": 19520,
-        "currency": "USD"
-      },
-      "amount_upper_bound": {
-        "amount_cents": 20066,
-        "currency": "USD"
-      },
+      "known_amount": {"amount_cents": 18200, "currency": "USD"},
+      "amount": {"amount_cents": 19520, "currency": "USD"},
+      "amount_upper_bound": {"amount_cents": 20066, "currency": "USD"},
       "result": "unknown",
-      "reasons": [
-        "estimated_tax_upper_bound_exceeds_cap"
-      ],
+      "reasons": ["estimated_tax_upper_bound_exceeds_cap"],
       "uses_estimate": true
     },
     "eligible": false,
-    "reasons": [
-      "estimated_tax_upper_bound_exceeds_cap"
-    ]
+    "reasons": ["estimated_tax_upper_bound_exceeds_cap"]
   }
 }

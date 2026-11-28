@@ -1,0 +1,82 @@
+{
+  "id": "024-identity-conflict",
+  "title": "A model number that conflicts with a matching GTIN is ambiguous",
+  "required_from_pr": 14,
+  "spec_sections": ["3.3", "11"],
+  "kind": "evaluation",
+  "input": {
+    "target": {
+      "identity": {
+        "model_numbers": ["WH-1000XM5"],
+        "gtins": ["00012345678905"],
+        "attributes": {"brand": "Sony", "model": "WH-1000XM5"},
+        "bundles": "accept"
+      },
+      "accepted_conditions": ["new", "open_box", "refurbished", "used"],
+      "max_price": {"amount_cents": 20000, "currency": "USD"},
+      "cap_basis": "item+shipping",
+      "ship_to": {"country": "US", "postal_code": "60601"}
+    },
+    "tax_rate": null,
+    "offer": {
+      "currency": "USD",
+      "identity": {
+        "role": "product",
+        "title": "Sony WH-1000XM4 headphones",
+        "quantity": 1,
+        "model_number": "WH-1000XM4",
+        "gtin": "012345678905"
+      },
+      "condition": "used",
+      "used_grade": "good",
+      "availability": "in_stock",
+      "components": [
+        {"kind": "item", "amount_minor": 18900, "evidence_ref": "ev:item"},
+        {"kind": "shipping", "amount_minor": 500, "evidence_ref": "ev:shipping"}
+      ]
+    }
+  },
+  "expected": {
+    "identity": {
+      "result": "ambiguous",
+      "match_basis": null,
+      "packaging": null,
+      "reasons": ["identity_conflict"]
+    },
+    "condition": {"result": "accepted", "reasons": []},
+    "delivered_price": {
+      "ship_to": {"country": "US", "postal_code": "60601"},
+      "components": [
+        {
+          "kind": "item",
+          "amount": {"amount_cents": 18900, "currency": "USD"},
+          "provenance": "observed",
+          "evidence_ref": "ev:item"
+        },
+        {
+          "kind": "shipping",
+          "amount": {"amount_cents": 500, "currency": "USD"},
+          "provenance": "observed",
+          "evidence_ref": "ev:shipping"
+        },
+        {"kind": "tax", "amount": null, "provenance": "unknown", "evidence_ref": null}
+      ],
+      "total": null,
+      "total_upper_bound": null,
+      "complete": false,
+      "missing": ["tax"]
+    },
+    "cap_evaluation": {
+      "cap": {"amount_cents": 20000, "currency": "USD"},
+      "cap_basis": "item+shipping",
+      "known_amount": {"amount_cents": 19400, "currency": "USD"},
+      "amount": {"amount_cents": 19400, "currency": "USD"},
+      "amount_upper_bound": {"amount_cents": 19400, "currency": "USD"},
+      "result": "meets",
+      "reasons": [],
+      "uses_estimate": false
+    },
+    "eligible": false,
+    "reasons": ["identity_conflict"]
+  }
+}

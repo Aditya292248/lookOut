@@ -1,49 +1,23 @@
 {
   "id": "013-previous-generation",
   "title": "A WH-1000XM4 listing does not match a WH-1000XM5 target",
-  "notes": "The price meets the cap. Identity alone makes it ineligible.",
-  "spec_sections": [
-    "3.3"
-  ],
+  "required_from_pr": 14,
+  "spec_sections": ["3.3"],
   "kind": "evaluation",
   "input": {
     "target": {
       "identity": {
-        "model_numbers": [
-          "WH-1000XM5"
-        ],
-        "gtins": [
-          "00012345678905"
-        ],
-        "attributes": {
-          "brand": "Sony",
-          "model": "WH-1000XM5"
-        },
+        "model_numbers": ["WH-1000XM5"],
+        "gtins": ["00012345678905"],
+        "attributes": {"brand": "Sony", "model": "WH-1000XM5"},
         "bundles": "accept"
       },
-      "accepted_conditions": [
-        "new",
-        "open_box",
-        "refurbished",
-        "used"
-      ],
-      "max_price": {
-        "amount_cents": 20000,
-        "currency": "USD"
-      },
+      "accepted_conditions": ["new", "open_box", "refurbished", "used"],
+      "max_price": {"amount_cents": 20000, "currency": "USD"},
       "cap_basis": "item+shipping",
-      "ship_to": {
-        "country": "US",
-        "postal_code": "60601"
-      }
+      "ship_to": {"country": "US", "postal_code": "60601"}
     },
-    "tax_rate": {
-      "rate": "0.0725",
-      "upper_rate": "0.0725",
-      "shipping_taxable": true,
-      "fees_taxable": false,
-      "source": "fixture:flat-7.25pct-exact"
-    },
+    "tax_rate": null,
     "offer": {
       "currency": "USD",
       "identity": {
@@ -51,132 +25,53 @@
         "title": "Sony WH-1000XM4 Wireless Noise Canceling Headphones",
         "quantity": 1,
         "model_number": "WH-1000XM4",
-        "attributes": {
-          "brand": "Sony",
-          "model": "WH-1000XM4"
-        }
+        "attributes": {"brand": "Sony", "model": "WH-1000XM4"}
       },
       "condition": "used",
       "used_grade": "good",
       "availability": "in_stock",
-      "ships_to_destination": true,
       "components": [
-        {
-          "kind": "item",
-          "amount_minor": 14800,
-          "evidence_ref": "ev:item"
-        },
-        {
-          "kind": "shipping",
-          "amount_minor": 0,
-          "evidence_ref": "ev:shipping"
-        }
+        {"kind": "item", "amount_minor": 14800, "evidence_ref": "ev:item"},
+        {"kind": "shipping", "amount_minor": 0, "evidence_ref": "ev:shipping"}
       ]
     }
   },
   "expected": {
-    "identity": {
-      "result": "mismatch",
-      "match_basis": null,
-      "packaging": null,
-      "reasons": [
-        "model_mismatch"
-      ]
-    },
-    "condition": {
-      "result": "accepted",
-      "reasons": []
-    },
+    "identity": {"result": "mismatch", "match_basis": null, "packaging": null, "reasons": ["model_mismatch"]},
+    "condition": {"result": "accepted", "reasons": []},
     "delivered_price": {
-      "ship_to": {
-        "country": "US",
-        "postal_code": "60601"
-      },
+      "ship_to": {"country": "US", "postal_code": "60601"},
       "components": [
         {
           "kind": "item",
-          "amount": {
-            "amount_cents": 14800,
-            "currency": "USD"
-          },
+          "amount": {"amount_cents": 14800, "currency": "USD"},
           "provenance": "observed",
           "evidence_ref": "ev:item"
         },
         {
           "kind": "shipping",
-          "amount": {
-            "amount_cents": 0,
-            "currency": "USD"
-          },
+          "amount": {"amount_cents": 0, "currency": "USD"},
           "provenance": "observed",
           "evidence_ref": "ev:shipping"
         },
-        {
-          "kind": "tax",
-          "amount": {
-            "amount_cents": 1073,
-            "currency": "USD"
-          },
-          "provenance": "estimated",
-          "evidence_ref": null,
-          "upper_bound": {
-            "amount_cents": 1073,
-            "currency": "USD"
-          },
-          "estimate": {
-            "rate": "0.0725",
-            "upper_rate": "0.0725",
-            "taxable_base": {
-              "amount_cents": 14800,
-              "currency": "USD"
-            },
-            "shipping_taxable": true,
-            "fees_taxable": false,
-            "source": "fixture:flat-7.25pct-exact"
-          }
-        }
+        {"kind": "tax", "amount": null, "provenance": "unknown", "evidence_ref": null}
       ],
-      "total": {
-        "amount_cents": 15873,
-        "currency": "USD"
-      },
-      "total_upper_bound": {
-        "amount_cents": 15873,
-        "currency": "USD"
-      },
-      "complete": true,
-      "missing": []
+      "total": null,
+      "total_upper_bound": null,
+      "complete": false,
+      "missing": ["tax"]
     },
     "cap_evaluation": {
-      "cap": {
-        "amount_cents": 20000,
-        "currency": "USD"
-      },
+      "cap": {"amount_cents": 20000, "currency": "USD"},
       "cap_basis": "item+shipping",
-      "included": [
-        "item",
-        "shipping",
-        "fee"
-      ],
-      "known_amount": {
-        "amount_cents": 14800,
-        "currency": "USD"
-      },
-      "amount": {
-        "amount_cents": 14800,
-        "currency": "USD"
-      },
-      "amount_upper_bound": {
-        "amount_cents": 14800,
-        "currency": "USD"
-      },
+      "known_amount": {"amount_cents": 14800, "currency": "USD"},
+      "amount": {"amount_cents": 14800, "currency": "USD"},
+      "amount_upper_bound": {"amount_cents": 14800, "currency": "USD"},
       "result": "meets",
       "reasons": [],
       "uses_estimate": false
     },
     "eligible": false,
-    "reasons": [
-      "model_mismatch"
-    ]
+    "reasons": ["model_mismatch"]
   }
 }
