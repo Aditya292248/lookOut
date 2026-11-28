@@ -1,0 +1,189 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DiscoveryProvider contract",
+  "description": "What Lookout gives a discovery provider (OpenAI Agents API adapter or local adapter, PR 20) and what it accepts back. AgentOutput is the JSON-schema output contract handed to the agent itself; Response is the adapter's return value. Candidates are URLs with a claimed identity and a rationale and nothing else: price, shipping, tax and stock always come from Lookout's own reader (decision 2), so any extra field makes the whole response invalid.",
+  "$defs": {
+    "Request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "run_id",
+        "target_id",
+        "target_revision",
+        "target",
+        "lessons",
+        "budget",
+        "allowed_sources",
+        "source_tools",
+        "max_candidates"
+      ],
+      "properties": {
+        "run_id": {
+          "description": "Persisted before the paid provider session is created; the adapter tags the session with it (decision 5).",
+          "$ref": "common.schema.json#/$defs/RunId"
+        },
+        "target_id": { "$ref": "common.schema.json#/$defs/TargetId" },
+        "target_revision": { "$ref": "common.schema.json#/$defs/Revision" },
+        "target": { "$ref": "#/$defs/NormalizedTarget" },
+        "lessons": {
+          "description": "Reserved for the Reflexion phase (after PR 30). Must be empty until then.",
+          "type": "array",
+          "maxItems": 0
+        },
+        "budget": { "$ref": "#/$defs/Budget" },
+        "allowed_sources": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 50,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["source_id", "domains"],
+            "properties": {
+              "source_id": { "$ref": "common.schema.json#/$defs/SourceId" },
+              "domains": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 10,
+                "uniqueItems": true,
+                "items": { "type": "string", "pattern": "^[a-z0-9.-]{1,253}$" }
+              }
+            }
+          }
+        },
+        "source_tools": {
+          "description": "Where the agent reaches the source-tools MCP server. The run-scoped bearer token is passed to the adapter out of band and is never serialized here, so it cannot leak into logs or traces.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["server_url", "token_expires_at"],
+          "properties": {
+            "server_url": { "$ref": "common.schema.json#/$defs/HttpsUrl" },
+            "token_expires_at": { "$ref": "common.schema.json#/$defs/Timestamp" }
+          }
+        },
+        "max_candidates": { "type": "integer", "minimum": 1, "maximum": 100 }
+      }
+    },
+    "NormalizedTarget": {
+      "description": "The parts of a target the agent needs to search. Excludes the price cap and ship-to address: the agent does not judge price, and does not need the user's ZIP code.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["query", "attributes", "accepted_conditions"],
+      "properties": {
+        "query": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "category": { "type": "string", "pattern": "^[a-z0-9_]{1,64}$" },
+        "model_numbers": {
+          "type": "array",
+          "maxItems": 20,
+          "items": { "$ref": "target.schema.json#/$defs/ModelNumber" }
+        },
+        "gtins": {
+          "type": "array",
+          "maxItems": 20,
+          "items": { "$ref": "target.schema.json#/$defs/Gtin" }
+        },
+        "attributes": {
+          "type": "array",
+          "maxItems": 50,
+          "items": { "$ref": "target.schema.json#/$defs/Attribute" }
+        },
+        "accepted_conditions": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "pricing.schema.json#/$defs/AcceptableCondition" }
+        },
+        "known_urls": {
+          "description": "Offers already tracked, so the agent does not spend budget rediscovering them.",
+          "type": "array",
+          "maxItems": 200,
+          "uniqueItems": true,
+          "items": { "$ref": "common.schema.json#/$defs/HttpsUrl" }
+        }
+      }
+    },
+    "Budget": {
+      "description": "Lookout sets the provider spend control from max_spend_usd_cents and enforces wall-clock and turn caps itself, deleting the session on breach. The promise is a bounded overrun, not an exact ceiling (decision 6).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["max_spend_usd_cents", "max_turns", "max_wall_clock_seconds", "max_concurrent_subagents"],
+      "properties": {
+        "max_spend_usd_cents": { "type": "integer", "minimum": 1, "maximum": 10000 },
+        "max_turns": { "type": "integer", "minimum": 1, "maximum": 50 },
+        "max_wall_clock_seconds": { "type": "integer", "minimum": 30, "maximum": 3600 },
+        "max_concurrent_subagents": {
+          "description": "Default 2-3 until measurements justify more; the platform default is 6.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 6
+        }
+      }
+    },
+    "Candidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["url", "claimed_identity", "rationale"],
+      "properties": {
+        "url": { "$ref": "common.schema.json#/$defs/HttpsUrl" },
+        "claimed_identity": {
+          "description": "What the agent believes the listing is. Lookout re-reads the page and verifies identity itself.",
+          "$ref": "common.schema.json#/$defs/ProductIdentity"
+        },
+        "rationale": { "type": "string", "minLength": 1, "maxLength": 1000 }
+      }
+    },
+    "AgentOutput": {
+      "description": "Structured output the agent must produce. Passed verbatim to the provider as the output JSON schema.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["candidates"],
+      "properties": {
+        "candidates": {
+          "type": "array",
+          "maxItems": 100,
+          "items": { "$ref": "#/$defs/Candidate" }
+        }
+      }
+    },
+    "Response": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["run_id", "provider", "provider_session_id", "status", "candidates", "usage"],
+      "properties": {
+        "run_id": { "$ref": "common.schema.json#/$defs/RunId" },
+        "provider": { "type": "string", "enum": ["openai_agents", "local"] },
+        "provider_session_id": {
+          "description": "Recorded on the run before any turn is sent. Null for the local adapter.",
+          "oneOf": [{ "type": "string", "minLength": 1, "maxLength": 256 }, { "type": "null" }]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["completed", "budget_exhausted", "timed_out", "failed"]
+        },
+        "candidates": {
+          "type": "array",
+          "maxItems": 100,
+          "items": { "$ref": "#/$defs/Candidate" }
+        },
+        "usage": {
+          "description": "Reconciled per turn after the run. spend_usd_cents is null when the provider has not reported it.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["turns", "input_tokens", "output_tokens", "spend_usd_cents"],
+          "properties": {
+            "turns": { "type": "integer", "minimum": 0 },
+            "input_tokens": { "type": "integer", "minimum": 0 },
+            "output_tokens": { "type": "integer", "minimum": 0 },
+            "spend_usd_cents": {
+              "oneOf": [{ "type": "integer", "minimum": 0 }, { "type": "null" }]
+            }
+          }
+        },
+        "session_deleted": {
+          "description": "True once the provider session has been deleted after hand-off.",
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

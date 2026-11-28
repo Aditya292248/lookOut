@@ -1,0 +1,149 @@
+{
+  "description": "Target-to-alert worked example: each step is one JSON payload and the schema it must validate against. Run scripts/validate_contracts.py to check.",
+  "steps": [
+    {
+      "step": 1,
+      "file": "01_track_target.input.json",
+      "schema": "track_target.schema.json#/$defs/Input",
+      "description": "Assistant calls track_target: Sony WH-1000X, used is fine, under $200 item+shipping, ship to 60601."
+    },
+    {
+      "step": 2,
+      "file": "02_track_target.output.json",
+      "schema": "track_target.schema.json#/$defs/Output",
+      "description": "The model is ambiguous (XM4 vs XM5), so the target waits for clarification and no paid discovery runs. A retry with the same idempotency_key returns this same target with created=false."
+    },
+    {
+      "step": 3,
+      "file": "03_update_target.input.json",
+      "schema": "update_target.schema.json#/$defs/Input",
+      "description": "Assistant asks the user and answers the clarification with a user-supplied model number."
+    },
+    {
+      "step": 4,
+      "file": "04_update_target.output.json",
+      "schema": "update_target.schema.json#/$defs/Output",
+      "description": "Revision 2 is active. The user-supplied model number is recorded with source user, next to an inferred GTIN (012345678905 is a placeholder, not a real product code). The discovery run row is persisted and queued before any provider session exists."
+    },
+    {
+      "step": 5,
+      "file": "05_discovery_request.json",
+      "schema": "discovery_provider.schema.json#/$defs/Request",
+      "description": "Lookout hands the normalized target, budget and allowlist to the OpenAI Agents API adapter. No price cap or ZIP code is sent."
+    },
+    {
+      "step": 6,
+      "file": "06_source_tools.search_source.input.json",
+      "schema": "source_tools.schema.json#/$defs/SearchSourceInput",
+      "description": "A subagent searches one permitted source through the source-tools MCP server."
+    },
+    {
+      "step": 7,
+      "file": "07_source_tools.search_source.output.json",
+      "schema": "source_tools.schema.json#/$defs/SearchSourceOutput",
+      "description": "Search results carry URL, title and condition only."
+    },
+    {
+      "step": 8,
+      "file": "08_source_tools.open_listing.input.json",
+      "schema": "source_tools.schema.json#/$defs/OpenListingInput",
+      "description": "The subagent opens one listing. The only argument is a URL; there is no click, type or navigate."
+    },
+    {
+      "step": 9,
+      "file": "09_source_tools.open_listing.output.json",
+      "schema": "source_tools.schema.json#/$defs/OpenListingOutput",
+      "description": "Identity evidence only; price, shipping and stock are deliberately not returned to the agent."
+    },
+    {
+      "step": 10,
+      "file": "10_discovery_response.json",
+      "schema": "discovery_provider.schema.json#/$defs/Response",
+      "description": "The adapter returns candidate URLs with claimed identity and rationale, records usage, and deletes the provider session."
+    },
+    {
+      "step": 11,
+      "file": "11_observation_189_plus_18.json",
+      "schema": "offer.schema.json#/$defs/Observation",
+      "description": "Lookout's own reader opens the candidate and records what the listing shows for ZIP 60601: item 18900 and shipping 1800 cents (PR 02 test case matching/001). No tax is displayed before checkout."
+    },
+    {
+      "step": 12,
+      "file": "12_get_matches.input.json",
+      "schema": "get_matches.schema.json#/$defs/Input",
+      "description": "Assistant checks matches."
+    },
+    {
+      "step": 13,
+      "file": "13_get_matches.output.json",
+      "schema": "get_matches.schema.json#/$defs/Output",
+      "description": "Matches PR 02 test case matching/001: identity matches, $207.00 item+shipping exceeds the $200.00 cap (exceeds_cap). Tax is unknown but outside this cap basis. Lookout keeps watching."
+    },
+    {
+      "step": 14,
+      "file": "14_observation_189_plus_5.json",
+      "schema": "offer.schema.json#/$defs/Observation",
+      "description": "Days later a scheduled worker re-reads the offer with no model call: shipping is now 500 cents (PR 02 test case matching/003)."
+    },
+    {
+      "step": 15,
+      "file": "15_event_constraint_met.json",
+      "schema": "event.schema.json#/$defs/Event",
+      "description": "One constraint_met event; its evaluation matches PR 02 test case matching/003 ($194.00 item+shipping meets the cap). Its event_id is stable across every delivery."
+    },
+    {
+      "step": 16,
+      "file": "16_get_events.input.json",
+      "schema": "get_events.schema.json#/$defs/Input",
+      "description": "Assistant polls with the cursor it stored from its previous (empty) poll."
+    },
+    {
+      "step": 17,
+      "file": "17_get_events.output.json",
+      "schema": "get_events.schema.json#/$defs/Output",
+      "description": "The event, plus a new cursor to resume after it."
+    },
+    {
+      "step": 18,
+      "file": "18_webhook_notification.json",
+      "schema": "notification_channel.schema.json#/$defs/Notification",
+      "description": "Signed webhook body for the same event. A retry would carry the same event_id with attempt=2."
+    },
+    {
+      "step": 19,
+      "file": "19_report_feedback.input.json",
+      "schema": "report_feedback.schema.json#/$defs/Input",
+      "description": "The user bought it; the assistant confirms the match was right."
+    },
+    {
+      "step": 20,
+      "file": "20_report_feedback.output.json",
+      "schema": "report_feedback.schema.json#/$defs/Output",
+      "description": "Recorded once; a duplicate report would return the same feedback_id with duplicate=true."
+    },
+    {
+      "step": 21,
+      "file": "21_list_targets.input.json",
+      "schema": "list_targets.schema.json#/$defs/Input",
+      "description": "Assistant lists active watches."
+    },
+    {
+      "step": 22,
+      "file": "22_list_targets.output.json",
+      "schema": "list_targets.schema.json#/$defs/Output",
+      "description": "One active target, discovery completed, rediscovery scheduled."
+    },
+    {
+      "step": 23,
+      "file": "23_stop_tracking.input.json",
+      "schema": "stop_tracking.schema.json#/$defs/Input",
+      "description": "The user is done; stop the watch."
+    },
+    {
+      "step": 24,
+      "file": "24_stop_tracking.output.json",
+      "schema": "stop_tracking.schema.json#/$defs/Output",
+      "description": "Stopped is terminal; nothing further is emitted."
+    }
+  ]
+}

@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Lookout event",
+  "description": "An immutable entry in a tenant's event log. Every event names the exact offer, what changed, and the observation that verified it. Event log and cursors in PR 15, full rules in PR 24, delivery in PR 25.",
+  "$defs": {
+    "EventType": {
+      "type": "string",
+      "enum": ["new_match", "price_drop", "restock", "listing_removed", "constraint_met"]
+    },
+    "Event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "event_id",
+        "type",
+        "target_id",
+        "target_revision",
+        "match_id",
+        "offer",
+        "observation_id",
+        "occurred_at",
+        "summary",
+        "data"
+      ],
+      "properties": {
+        "event_id": { "$ref": "common.schema.json#/$defs/EventId" },
+        "type": { "$ref": "#/$defs/EventType" },
+        "target_id": { "$ref": "common.schema.json#/$defs/TargetId" },
+        "target_revision": { "$ref": "common.schema.json#/$defs/Revision" },
+        "match_id": { "$ref": "common.schema.json#/$defs/MatchId" },
+        "offer": { "$ref": "match.schema.json#/$defs/OfferSummary" },
+        "observation_id": {
+          "description": "The successful observation that verified this event. For listing_removed, the observation that confirmed removal.",
+          "$ref": "common.schema.json#/$defs/ObservationId"
+        },
+        "occurred_at": { "$ref": "common.schema.json#/$defs/Timestamp" },
+        "summary": {
+          "description": "One human-readable sentence, safe to show to the user as-is.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "data": { "type": "object" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "type": { "const": "new_match" } } },
+          "then": { "properties": { "data": { "$ref": "#/$defs/NewMatchData" } } }
+        },
+        {
+          "if": { "properties": { "type": { "const": "price_drop" } } },
+          "then": { "properties": { "data": { "$ref": "#/$defs/PriceDropData" } } }
+        },
+        {
+          "if": { "properties": { "type": { "const": "restock" } } },
+          "then": { "properties": { "data": { "$ref": "#/$defs/RestockData" } } }
+        },
+        {
+          "if": { "properties": { "type": { "const": "listing_removed" } } },
+          "then": { "properties": { "data": { "$ref": "#/$defs/ListingRemovedData" } } }
+        },
+        {
+          "if": { "properties": { "type": { "const": "constraint_met" } } },
+          "then": { "properties": { "data": { "$ref": "#/$defs/ConstraintMetData" } } }
+        }
+      ]
+    },
+    "NewMatchData": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["delivered_price", "cap_evaluation"],
+      "properties": {
+        "delivered_price": { "$ref": "pricing.schema.json#/$defs/DeliveredPrice" },
+        "cap_evaluation": {
+          "oneOf": [{ "$ref": "pricing.schema.json#/$defs/CapEvaluation" }, { "type": "null" }]
+        }
+      }
+    },
+    "PriceDropData": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["previous", "current", "changed_components"],
+      "properties": {
+        "previous": { "$ref": "pricing.schema.json#/$defs/DeliveredPrice" },
+        "current": { "$ref": "pricing.schema.json#/$defs/DeliveredPrice" },
+        "changed_components": { "$ref": "#/$defs/ChangedComponents" }
+      }
+    },
+    "RestockData": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["previous_availability", "availability", "delivered_price"],
+      "properties": {
+        "previous_availability": { "const": "out_of_stock" },
+        "availability": { "enum": ["in_stock", "preorder"] },
+        "delivered_price": { "$ref": "pricing.schema.json#/$defs/DeliveredPrice" }
+      }
+    },
+    "ListingRemovedData": {
+      "description": "Emitted only on confirmed removal. A blocked or failed read never produces this event.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["last_seen_listed_at", "evidence"],
+      "properties": {
+        "last_seen_listed_at": { "$ref": "common.schema.json#/$defs/Timestamp" },
+        "evidence": { "$ref": "common.schema.json#/$defs/Evidence" }
+      }
+    },
+    "ConstraintMetData": {
+      "description": "The offer now meets every hard constraint of this target revision: its evaluation is eligible. Re-notification follows pricing.schema.json#/$defs/HysteresisPolicy, so a price flapping across the cap fires this once (decision 7, docs/pricing.md section 10).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["evaluation", "previous_cap_evaluation", "trigger", "changed_components"],
+      "properties": {
+        "evaluation": {
+          "allOf": [
+            { "$ref": "pricing.schema.json#/$defs/OfferEvaluation" },
+            { "properties": { "eligible": { "const": true } } }
+          ]
+        },
+        "previous_cap_evaluation": {
+          "description": "Null on a first observation that already qualifies.",
+          "oneOf": [{ "$ref": "pricing.schema.json#/$defs/CapEvaluation" }, { "type": "null" }]
+        },
+        "trigger": {
+          "type": "string",
+          "enum": ["first_observation", "price_change", "availability_change", "target_edit", "requalification"]
+        },
+        "changed_components": { "$ref": "#/$defs/ChangedComponents" }
+      }
+    },
+    "ChangedComponents": {
+      "description": "Which delivered-price component kinds changed since the previous successful observation.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "pricing.schema.json#/$defs/ComponentKind" }
+    }
+  }
+}

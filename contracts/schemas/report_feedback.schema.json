@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MCP tool: report_feedback",
+  "description": "Public MCP tool. Report a right or wrong match, a wrong price, or an offer Lookout missed, against a specific target revision. Duplicate reports (same target, revision, match or URL, and kind) count once and return the original feedback_id with `duplicate: true`. Feeds the failure-evidence dataset (PR 26).",
+  "$defs": {
+    "Input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["target_id", "target_revision", "kind"],
+      "properties": {
+        "target_id": { "$ref": "common.schema.json#/$defs/TargetId" },
+        "target_revision": { "$ref": "common.schema.json#/$defs/Revision" },
+        "match_id": { "$ref": "common.schema.json#/$defs/MatchId" },
+        "event_id": { "$ref": "common.schema.json#/$defs/EventId" },
+        "kind": {
+          "type": "string",
+          "enum": ["correct_match", "wrong_match", "wrong_price", "not_available", "missed_offer"]
+        },
+        "reason": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "evidence_url": {
+          "description": "For missed_offer, the listing Lookout should have found.",
+          "$ref": "common.schema.json#/$defs/HttpsUrl"
+        }
+      },
+      "if": { "properties": { "kind": { "const": "missed_offer" } } },
+      "then": { "required": ["evidence_url"], "not": { "required": ["match_id"] } },
+      "else": { "required": ["match_id"] }
+    },
+    "Output": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["feedback_id", "duplicate", "recorded_at"],
+      "properties": {
+        "feedback_id": { "$ref": "common.schema.json#/$defs/FeedbackId" },
+        "duplicate": { "type": "boolean" },
+        "recorded_at": { "$ref": "common.schema.json#/$defs/Timestamp" }
+      }
+    }
+  }
+}

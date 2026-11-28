@@ -1,0 +1,22 @@
+{
+  "url": "https://marketplace.example/listing/88231",
+  "final_url": "https://marketplace.example/listing/88231",
+  "outcome": "ok",
+  "retrieved_at": "2026-12-01T15:05:31Z",
+  "evidence": {
+    "identity": {
+      "title": "Sony WH-1000XM5 Wireless Noise Canceling Headphones - Black (Used)",
+      "brand": "Sony",
+      "model": "WH-1000XM5",
+      "variant": "Black",
+      "condition": "used"
+    },
+    "structured_data_types": [
+      "Product",
+      "Offer"
+    ],
+    "excerpts": [
+      "Condition: Used - Good. Tested, noise cancelling works. Includes case and USB-C cable."
+    ]
+  }
+}

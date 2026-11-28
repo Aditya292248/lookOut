@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MCP tool: stop_tracking",
+  "description": "Public MCP tool. Stop a target. Terminal and idempotent: stopping a stopped target returns it unchanged with `changed: false`. A stopped target emits no further events; events already emitted stay readable through get_events.",
+  "$defs": {
+    "Input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["target_id"],
+      "properties": {
+        "target_id": { "$ref": "common.schema.json#/$defs/TargetId" },
+        "reason": { "type": "string", "minLength": 1, "maxLength": 500 }
+      }
+    },
+    "Output": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["target", "changed"],
+      "properties": {
+        "target": { "$ref": "target.schema.json#/$defs/Target" },
+        "changed": { "type": "boolean" }
+      }
+    }
+  }
+}

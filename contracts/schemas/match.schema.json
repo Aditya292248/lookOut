@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Lookout match",
+  "description": "One offer evaluated against one target revision. The evaluation (identity, condition, delivered price, cap check, eligibility and reason codes) is pricing.schema.json#/$defs/OfferEvaluation, computed by the rules in docs/pricing.md. Returned by get_matches (PR 14), grouped across sites in PR 22.",
+  "$defs": {
+    "Match": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "match_id",
+        "target_id",
+        "target_revision",
+        "offer",
+        "identity_confidence",
+        "evaluation",
+        "freshness",
+        "found_by"
+      ],
+      "properties": {
+        "match_id": { "$ref": "common.schema.json#/$defs/MatchId" },
+        "target_id": { "$ref": "common.schema.json#/$defs/TargetId" },
+        "target_revision": { "$ref": "common.schema.json#/$defs/Revision" },
+        "offer": { "$ref": "#/$defs/OfferSummary" },
+        "identity_confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+        "evaluation": {
+          "description": "From the last successful observation. Null if the offer has never been read successfully. Its cap_evaluation is null when the target has no max_price.",
+          "oneOf": [{ "$ref": "pricing.schema.json#/$defs/OfferEvaluation" }, { "type": "null" }]
+        },
+        "freshness": { "$ref": "#/$defs/Freshness" },
+        "found_by": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind"],
+          "properties": {
+            "kind": { "type": "string", "enum": ["submitted_url", "discovery", "rediscovery"] },
+            "run_id": { "$ref": "common.schema.json#/$defs/RunId" }
+          }
+        }
+      }
+    },
+    "OfferSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["offer_id", "source_id", "url", "title", "seller_name", "condition", "availability"],
+      "properties": {
+        "offer_id": { "$ref": "common.schema.json#/$defs/OfferId" },
+        "source_id": { "$ref": "common.schema.json#/$defs/SourceId" },
+        "url": { "$ref": "common.schema.json#/$defs/HttpsUrl" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "seller_name": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "condition": { "$ref": "pricing.schema.json#/$defs/Condition" },
+        "used_grade": { "$ref": "pricing.schema.json#/$defs/UsedGrade" },
+        "availability": { "$ref": "pricing.schema.json#/$defs/Availability" }
+      }
+    },
+    "Freshness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["last_verified_at", "last_attempt_at", "last_attempt_outcome", "stale"],
+      "properties": {
+        "last_verified_at": {
+          "description": "Time of the last successful observation.",
+          "oneOf": [{ "$ref": "common.schema.json#/$defs/Timestamp" }, { "type": "null" }]
+        },
+        "last_attempt_at": { "$ref": "common.schema.json#/$defs/Timestamp" },
+        "last_attempt_outcome": { "$ref": "pricing.schema.json#/$defs/ReadOutcome" },
+        "stale": { "type": "boolean" }
+      }
+    }
+  }
+}

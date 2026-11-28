@@ -1,0 +1,111 @@
+{
+  "target_id": "tgt_01JDXM5TGT0001",
+  "target_revision": 2,
+  "matches": [
+    {
+      "match_id": "mat_01JDXM5MAT0001",
+      "target_id": "tgt_01JDXM5TGT0001",
+      "target_revision": 2,
+      "offer": {
+        "offer_id": "off_01JDXM5OFF0001",
+        "source_id": "marketplace-example",
+        "url": "https://marketplace.example/listing/88231",
+        "title": "Sony WH-1000XM5 Wireless Noise Canceling Headphones - Black (Used)",
+        "seller_name": "audio_resale_nyc",
+        "condition": "used",
+        "used_grade": "good",
+        "availability": "in_stock"
+      },
+      "identity_confidence": 0.94,
+      "evaluation": {
+        "identity": {
+          "result": "match",
+          "match_basis": "identifier",
+          "packaging": "single",
+          "reasons": []
+        },
+        "condition": {
+          "result": "accepted",
+          "reasons": []
+        },
+        "delivered_price": {
+          "ship_to": {
+            "country": "US",
+            "postal_code": "60601"
+          },
+          "components": [
+            {
+              "kind": "item",
+              "amount": {
+                "amount_cents": 18900,
+                "currency": "USD"
+              },
+              "provenance": "observed",
+              "evidence_ref": "obs_01JDXM5OBS0001#item"
+            },
+            {
+              "kind": "shipping",
+              "amount": {
+                "amount_cents": 1800,
+                "currency": "USD"
+              },
+              "provenance": "observed",
+              "evidence_ref": "obs_01JDXM5OBS0001#shipping"
+            },
+            {
+              "kind": "tax",
+              "amount": null,
+              "provenance": "unknown",
+              "evidence_ref": null
+            }
+          ],
+          "total": null,
+          "total_upper_bound": null,
+          "complete": false,
+          "missing": [
+            "tax"
+          ]
+        },
+        "cap_evaluation": {
+          "cap": {
+            "amount_cents": 20000,
+            "currency": "USD"
+          },
+          "cap_basis": "item+shipping",
+          "known_amount": {
+            "amount_cents": 20700,
+            "currency": "USD"
+          },
+          "amount": {
+            "amount_cents": 20700,
+            "currency": "USD"
+          },
+          "amount_upper_bound": {
+            "amount_cents": 20700,
+            "currency": "USD"
+          },
+          "result": "fails",
+          "reasons": [
+            "exceeds_cap"
+          ],
+          "uses_estimate": false
+        },
+        "eligible": false,
+        "reasons": [
+          "exceeds_cap"
+        ]
+      },
+      "freshness": {
+        "last_verified_at": "2026-12-01T15:12:40Z",
+        "last_attempt_at": "2026-12-01T15:12:40Z",
+        "last_attempt_outcome": "ok",
+        "stale": false
+      },
+      "found_by": {
+        "kind": "discovery",
+        "run_id": "run_01JDXM5RUN0001"
+      }
+    }
+  ],
+  "next_cursor": null
+}

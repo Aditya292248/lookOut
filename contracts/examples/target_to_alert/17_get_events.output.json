@@ -1,0 +1,130 @@
+{
+  "events": [
+    {
+      "event_id": "evt_01JDXM5EVT0001",
+      "type": "constraint_met",
+      "target_id": "tgt_01JDXM5TGT0001",
+      "target_revision": 2,
+      "match_id": "mat_01JDXM5MAT0001",
+      "offer": {
+        "offer_id": "off_01JDXM5OFF0001",
+        "source_id": "marketplace-example",
+        "url": "https://marketplace.example/listing/88231",
+        "title": "Sony WH-1000XM5 Wireless Noise Canceling Headphones - Black (Used)",
+        "seller_name": "audio_resale_nyc",
+        "condition": "used",
+        "used_grade": "good",
+        "availability": "in_stock"
+      },
+      "observation_id": "obs_01JDXM5OBS0002",
+      "occurred_at": "2026-12-04T09:30:06Z",
+      "summary": "Sony WH-1000XM5 (used, good) on marketplace.example is now $194.00 item+shipping, within your $200.00 cap. Shipping dropped from $18.00 to $5.00. Tax was not shown and is not included.",
+      "data": {
+        "evaluation": {
+          "identity": {
+            "result": "match",
+            "match_basis": "identifier",
+            "packaging": "single",
+            "reasons": []
+          },
+          "condition": {
+            "result": "accepted",
+            "reasons": []
+          },
+          "delivered_price": {
+            "ship_to": {
+              "country": "US",
+              "postal_code": "60601"
+            },
+            "components": [
+              {
+                "kind": "item",
+                "amount": {
+                  "amount_cents": 18900,
+                  "currency": "USD"
+                },
+                "provenance": "observed",
+                "evidence_ref": "obs_01JDXM5OBS0002#item"
+              },
+              {
+                "kind": "shipping",
+                "amount": {
+                  "amount_cents": 500,
+                  "currency": "USD"
+                },
+                "provenance": "observed",
+                "evidence_ref": "obs_01JDXM5OBS0002#shipping"
+              },
+              {
+                "kind": "tax",
+                "amount": null,
+                "provenance": "unknown",
+                "evidence_ref": null
+              }
+            ],
+            "total": null,
+            "total_upper_bound": null,
+            "complete": false,
+            "missing": [
+              "tax"
+            ]
+          },
+          "cap_evaluation": {
+            "cap": {
+              "amount_cents": 20000,
+              "currency": "USD"
+            },
+            "cap_basis": "item+shipping",
+            "known_amount": {
+              "amount_cents": 19400,
+              "currency": "USD"
+            },
+            "amount": {
+              "amount_cents": 19400,
+              "currency": "USD"
+            },
+            "amount_upper_bound": {
+              "amount_cents": 19400,
+              "currency": "USD"
+            },
+            "result": "meets",
+            "reasons": [],
+            "uses_estimate": false
+          },
+          "eligible": true,
+          "reasons": []
+        },
+        "previous_cap_evaluation": {
+          "cap": {
+            "amount_cents": 20000,
+            "currency": "USD"
+          },
+          "cap_basis": "item+shipping",
+          "known_amount": {
+            "amount_cents": 20700,
+            "currency": "USD"
+          },
+          "amount": {
+            "amount_cents": 20700,
+            "currency": "USD"
+          },
+          "amount_upper_bound": {
+            "amount_cents": 20700,
+            "currency": "USD"
+          },
+          "result": "fails",
+          "reasons": [
+            "exceeds_cap"
+          ],
+          "uses_estimate": false
+        },
+        "trigger": "price_change",
+        "changed_components": [
+          "shipping"
+        ]
+      }
+    }
+  ],
+  "next_cursor": "ZXYtMDAwMDAwMDAwMDAwMDA0Mg",
+  "has_more": false
+}

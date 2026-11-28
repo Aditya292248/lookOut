@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Lookout common definitions",
+  "description": "Identifiers, timestamps, cursors and small shared shapes used by every other Lookout contract. Money, price breakdowns, ShipTo, Condition, UsedGrade, Availability and ReadOutcome are canonical in pricing.schema.json (PR 02) and are not redefined here.",
+  "$defs": {
+    "TargetId": {
+      "type": "string",
+      "pattern": "^tgt_[0-9A-Za-z]{8,64}$"
+    },
+    "RunId": {
+      "description": "Discovery run ID. Written before the paid provider session is created (roadmap decision 5).",
+      "type": "string",
+      "pattern": "^run_[0-9A-Za-z]{8,64}$"
+    },
+    "OfferId": {
+      "description": "Stable seller-offer ID (PR 13). The same listing keeps the same ID across observations.",
+      "type": "string",
+      "pattern": "^off_[0-9A-Za-z]{8,64}$"
+    },
+    "ObservationId": {
+      "type": "string",
+      "pattern": "^obs_[0-9A-Za-z]{8,64}$"
+    },
+    "MatchId": {
+      "description": "One offer evaluated against one target.",
+      "type": "string",
+      "pattern": "^mat_[0-9A-Za-z]{8,64}$"
+    },
+    "EventId": {
+      "description": "Stable event ID. Every delivery and retry of an event carries the same ID, so receivers deduplicate on it.",
+      "type": "string",
+      "pattern": "^evt_[0-9A-Za-z]{8,64}$"
+    },
+    "FeedbackId": {
+      "type": "string",
+      "pattern": "^fbk_[0-9A-Za-z]{8,64}$"
+    },
+    "ChannelId": {
+      "type": "string",
+      "pattern": "^ch_[0-9A-Za-z]{8,64}$"
+    },
+    "SourceId": {
+      "description": "Qualified source (PR 03), e.g. a retailer or marketplace adapter.",
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]{1,63}$"
+    },
+    "SnapshotId": {
+      "description": "Archived page snapshot (HTML + structured data) backing an observation.",
+      "type": "string",
+      "pattern": "^snp_[0-9A-Za-z]{8,64}$"
+    },
+    "Revision": {
+      "description": "Target revision. Starts at 1 and increases by one on every accepted update.",
+      "type": "integer",
+      "minimum": 1
+    },
+    "IdempotencyKey": {
+      "description": "Client-chosen key. Retrying a create with the same key returns the original result instead of creating a duplicate.",
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9._:-]+$"
+    },
+    "Cursor": {
+      "description": "Opaque, URL-safe resume position. Clients store and send it back unchanged; they never parse it.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512,
+      "pattern": "^[A-Za-z0-9_-]+$"
+    },
+    "Limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100,
+      "default": 20
+    },
+    "Timestamp": {
+      "description": "RFC 3339 timestamp in UTC.",
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "HttpsUrl": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https://",
+      "maxLength": 2048
+    },
+    "ProductIdentity": {
+      "description": "Identity attributes of a product as stated by a listing or a discovery agent. All optional; at least one should be present.",
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "brand": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "model": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "variant": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "gtin": { "type": "string", "pattern": "^[0-9]{8,14}$" },
+        "mpn": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "condition": { "$ref": "pricing.schema.json#/$defs/Condition" }
+      }
+    },
+    "Evidence": {
+      "description": "What Lookout's deterministic reader saw, so every alert can be checked by a human.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["url", "observed_at", "method"],
+      "properties": {
+        "url": { "$ref": "#/$defs/HttpsUrl" },
+        "observed_at": { "$ref": "#/$defs/Timestamp" },
+        "method": {
+          "type": "string",
+          "enum": ["json_ld", "microdata", "source_api", "rendered_dom"]
+        },
+        "snapshot_id": { "$ref": "#/$defs/SnapshotId" },
+        "excerpts": {
+          "type": "array",
+          "maxItems": 10,
+          "items": { "type": "string", "minLength": 1, "maxLength": 500 }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "run_id": "run_01JDXM5RUN0001",
+  "target_id": "tgt_01JDXM5TGT0001",
+  "target_revision": 2,
+  "target": {
+    "query": "Sony WH-1000XM5 wireless noise-cancelling over-ear headphones",
+    "category": "headphones",
+    "model_numbers": [
+      {
+        "value": "WH-1000XM5",
+        "source": "user"
+      }
+    ],
+    "gtins": [
+      {
+        "value": "012345678905",
+        "source": "inferred",
+        "confidence": 0.8
+      }
+    ],
+    "attributes": [
+      {
+        "name": "brand",
+        "value": "Sony",
+        "source": "inferred",
+        "confidence": 0.99
+      }
+    ],
+    "accepted_conditions": [
+      "new",
+      "open_box",
+      "refurbished",
+      "used"
+    ],
+    "known_urls": []
+  },
+  "lessons": [],
+  "budget": {
+    "max_spend_usd_cents": 150,
+    "max_turns": 12,
+    "max_wall_clock_seconds": 600,
+    "max_concurrent_subagents": 2
+  },
+  "allowed_sources": [
+    {
+      "source_id": "marketplace-example",
+      "domains": [
+        "marketplace.example"
+      ]
+    },
+    {
+      "source_id": "retailer-example",
+      "domains": [
+        "retailer.example",
+        "www.retailer.example"
+      ]
+    }
+  ],
+  "source_tools": {
+    "server_url": "https://lookout.example/source-tools/mcp",
+    "token_expires_at": "2026-12-01T15:32:10Z"
+  },
+  "max_candidates": 20
+}

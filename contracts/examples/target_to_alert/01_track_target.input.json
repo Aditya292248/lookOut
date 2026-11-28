@@ -1,0 +1,30 @@
+{
+  "idempotency_key": "asst-7f3c2a91-track-1",
+  "spec": {
+    "description": "Sony WH-1000X noise-cancelling headphones. Used is fine."
+  },
+  "constraints": {
+    "max_price": {
+      "amount_cents": 20000,
+      "currency": "USD"
+    },
+    "cap_basis": "item+shipping",
+    "accepted_conditions": [
+      "new",
+      "open_box",
+      "refurbished",
+      "used"
+    ]
+  },
+  "ship_to": {
+    "country": "US",
+    "postal_code": "60601"
+  },
+  "discovery": {
+    "enabled": true,
+    "max_spend_usd_cents": 150
+  },
+  "notify_channel_ids": [
+    "ch_01JDXM5WEBHOOK1"
+  ]
+}
