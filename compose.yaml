@@ -1,0 +1,76 @@
+# Local development stack. Passwords default to throwaway values; override them
+# with environment variables (or a .env file) for anything shared.
+#
+#   docker compose up --build            # postgres, migrate, mcp, worker
+#   docker compose up postgres           # just the database, for `uv run pytest`
+
+name: lookout
+
+x-app: &app
+  build: .
+  image: lookout:dev
+  restart: unless-stopped
+
+x-app-env: &app-env
+  LOOKOUT_LOG_LEVEL: ${LOOKOUT_LOG_LEVEL:-INFO}
+  OTEL_TRACES_EXPORTER: ${OTEL_TRACES_EXPORTER:-none}
+  OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+  DATABASE_URL: postgresql://lookout_app:${LOOKOUT_APP_PASSWORD:-lookout_app}@postgres:5432/lookout
+
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      LOOKOUT_OWNER_PASSWORD: ${LOOKOUT_OWNER_PASSWORD:-lookout_owner}
+      LOOKOUT_APP_PASSWORD: ${LOOKOUT_APP_PASSWORD:-lookout_app}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./deploy/postgres/initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # TCP, not the socket: during first-run init the server listens on the socket only.
+      test: ["CMD", "pg_isready", "--host=127.0.0.1", "--username=postgres", "--dbname=lookout"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  migrate:
+    <<: *app
+    restart: "no"
+    command: ["lookout-migrate", "upgrade", "head"]
+    environment:
+      MIGRATIONS_DATABASE_URL: postgresql://lookout_owner:${LOOKOUT_OWNER_PASSWORD:-lookout_owner}@postgres:5432/lookout
+      LOOKOUT_DB_APP_ROLE: lookout_app
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  mcp:
+    <<: *app
+    command: ["lookout-mcp"]
+    environment:
+      <<: *app-env
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/readyz')"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  worker:
+    <<: *app
+    command: ["lookout-worker"]
+    environment:
+      <<: *app-env
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+volumes:
+  pgdata:
