@@ -15,6 +15,7 @@ dependencies = [
     "opentelemetry-sdk>=1.45,<2",
     "pydantic>=2.14,<3",
     "pydantic-settings>=2.16,<3",
+    "selectolax>=0.4,<0.5",
     "sqlalchemy[asyncio]>=2.1,<2.2",
     "starlette>=1.10,<2",
     "uuid-utils>=1.3,<2",
@@ -29,6 +30,7 @@ lookout-migrate = "lookout.db.migrate:main"
 [dependency-groups]
 dev = [
     "httpx==0.29.0",
+    "jsonschema==4.26.0",
     "pyright[nodejs]==1.1.414",
     "pytest==9.2.0",
     "pytest-asyncio==1.5.0",

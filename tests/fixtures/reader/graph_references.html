@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sony WH-1000XM5 | Quiet Gear</title>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {"@type": "WebSite", "@id": "https://quiet-gear.example.com/#website",
+     "name": "Quiet Gear", "url": "https://quiet-gear.example.com/"},
+    {"@type": "Product", "@id": "https://quiet-gear.example.com/#related-1",
+     "name": "Travel Pouch", "offers": {"@type": "Offer", "price": "12.00", "priceCurrency": "USD"}},
+    {"@type": "ItemPage", "@id": "https://quiet-gear.example.com/sony-xm5#webpage",
+     "url": "https://quiet-gear.example.com/sony-xm5",
+     "mainEntity": {"@id": "https://quiet-gear.example.com/sony-xm5#product"}},
+    {"@type": "Product", "@id": "https://quiet-gear.example.com/sony-xm5#product",
+     "name": "Sony WH-1000XM5", "gtin12": "002774500007", "mpn": "WH1000XM5",
+     "brand": {"@id": "https://quiet-gear.example.com/#brand-sony"},
+     "offers": {"@id": "https://quiet-gear.example.com/sony-xm5#offer"}},
+    {"@type": "Brand", "@id": "https://quiet-gear.example.com/#brand-sony", "name": "Sony"},
+    {"@type": "Offer", "@id": "https://quiet-gear.example.com/sony-xm5#offer",
+     "price": "194.00", "priceCurrency": "USD",
+     "availability": "https://schema.org/PreOrder",
+     "itemCondition": "https://schema.org/NewCondition",
+     "seller": {"@id": "https://quiet-gear.example.com/#website"},
+     "shippingDetails": [
+       {"@type": "OfferShippingDetails",
+        "shippingRate": {"@type": "MonetaryAmount", "value": 0, "currency": "USD"},
+        "shippingDestination": {"@type": "DefinedRegion", "addressCountry": "US"}},
+       {"@type": "OfferShippingDetails",
+        "shippingRate": {"@type": "MonetaryAmount", "value": 25, "currency": "USD"},
+        "shippingDestination": {"@type": "DefinedRegion", "addressCountry": "CA"}}
+     ]}
+  ]
+}
+</script>
+</head>
+<body><h1>Sony WH-1000XM5</h1><p>Pre-order $194.00, free US shipping</p></body>
+</html>
