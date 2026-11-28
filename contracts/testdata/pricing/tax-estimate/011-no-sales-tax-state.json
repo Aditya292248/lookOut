@@ -1,0 +1,31 @@
+{
+  "id": "011-no-sales-tax-state",
+  "title": "Oregon ZIP: estimated tax resolves exactly to $0.00",
+  "spec_sections": ["8.2", "9.3"],
+  "kind": "evaluation",
+  "input": {
+    "target": {"cap_basis": "item+shipping+tax", "ship_to": {"postal_code": "97201"}},
+    "offer": {
+      "components": [
+        {"kind": "item", "amount_minor": 18900, "evidence_ref": "ev:item"},
+        {"kind": "shipping", "amount_minor": 500, "evidence_ref": "ev:shipping"}
+      ]
+    },
+    "tax_rate": {
+      "rate": "0",
+      "upper_rate": "0",
+      "shipping_taxable": false,
+      "fees_taxable": false,
+      "source": "fixture:OR-no-sales-tax"
+    }
+  },
+  "expected": {
+    "eligible": true,
+    "reasons": [],
+    "delivered_price.components[2].provenance": "estimated",
+    "delivered_price.components[2].amount": {"amount_cents": 0, "currency": "USD"},
+    "delivered_price.components[2].upper_bound": {"amount_cents": 0, "currency": "USD"},
+    "cap_evaluation.amount": {"amount_cents": 19400, "currency": "USD"},
+    "cap_evaluation.uses_estimate": true
+  }
+}

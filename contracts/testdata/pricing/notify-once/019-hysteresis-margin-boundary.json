@@ -1,0 +1,70 @@
+{
+  "id": "019-hysteresis-margin-boundary",
+  "title": "204.99 does not re-arm; 205.00 does",
+  "spec_sections": ["10.2", "10.4", "10.5"],
+  "kind": "sequence",
+  "input": {
+    "reads": [
+      {
+        "at": "2026-11-01T00:00:00Z",
+        "outcome": "ok",
+        "offer": {
+          "components": [
+            {"kind": "item", "amount_minor": 19900, "evidence_ref": "ev:item"},
+            {"kind": "shipping", "amount_minor": 0, "evidence_ref": "ev:shipping"}
+          ]
+        }
+      },
+      {
+        "at": "2026-11-01T01:00:00Z",
+        "outcome": "ok",
+        "offer": {
+          "components": [
+            {"kind": "item", "amount_minor": 20499, "evidence_ref": "ev:item"},
+            {"kind": "shipping", "amount_minor": 0, "evidence_ref": "ev:shipping"}
+          ]
+        }
+      },
+      {
+        "at": "2026-11-01T02:00:00Z",
+        "outcome": "ok",
+        "offer": {
+          "components": [
+            {"kind": "item", "amount_minor": 19900, "evidence_ref": "ev:item"},
+            {"kind": "shipping", "amount_minor": 0, "evidence_ref": "ev:shipping"}
+          ]
+        }
+      },
+      {
+        "at": "2026-11-01T03:00:00Z",
+        "outcome": "ok",
+        "offer": {
+          "components": [
+            {"kind": "item", "amount_minor": 20500, "evidence_ref": "ev:item"},
+            {"kind": "shipping", "amount_minor": 0, "evidence_ref": "ev:shipping"}
+          ]
+        }
+      },
+      {
+        "at": "2026-11-01T04:00:00Z",
+        "outcome": "ok",
+        "offer": {
+          "components": [
+            {"kind": "item", "amount_minor": 19800, "evidence_ref": "ev:item"},
+            {"kind": "shipping", "amount_minor": 0, "evidence_ref": "ev:shipping"}
+          ]
+        }
+      }
+    ]
+  },
+  "expected": {
+    "steps": [
+      {"cap_result": "meets", "eligible": true, "armed": false, "events": ["constraint_met"]},
+      {"cap_result": "fails", "eligible": false, "armed": false, "events": []},
+      {"cap_result": "meets", "eligible": true, "armed": false, "events": []},
+      {"cap_result": "fails", "eligible": false, "armed": true, "events": []},
+      {"cap_result": "meets", "eligible": true, "armed": false, "events": ["constraint_met"]}
+    ],
+    "event_count": 2
+  }
+}

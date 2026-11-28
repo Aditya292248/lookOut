@@ -1,0 +1,22 @@
+{
+  "id": "012-non-usd-offer",
+  "title": "A CAD-priced offer is ineligible and is not converted",
+  "spec_sections": ["5"],
+  "kind": "evaluation",
+  "input": {
+    "offer": {
+      "currency": "CAD",
+      "components": [
+        {"kind": "item", "amount_minor": 25900, "evidence_ref": "ev:item"},
+        {"kind": "shipping", "amount_minor": 0, "evidence_ref": "ev:shipping"}
+      ]
+    }
+  },
+  "expected": {
+    "eligible": false,
+    "reasons": ["currency_not_usd"],
+    "identity.result": "match",
+    "delivered_price": null,
+    "cap_evaluation": null
+  }
+}

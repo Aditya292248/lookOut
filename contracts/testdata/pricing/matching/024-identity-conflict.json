@@ -1,0 +1,21 @@
+{
+  "id": "024-identity-conflict",
+  "title": "A model number that conflicts with a matching GTIN is ambiguous",
+  "spec_sections": ["3.3", "11"],
+  "kind": "evaluation",
+  "input": {
+    "offer": {
+      "identity": {
+        "title": "Sony WH-1000XM4 headphones",
+        "model_number": "WH-1000XM4",
+        "gtin": "012345678905",
+        "attributes": {"model": "WH-1000XM4"}
+      },
+      "components": [
+        {"kind": "item", "amount_minor": 18900, "evidence_ref": "ev:item"},
+        {"kind": "shipping", "amount_minor": 500, "evidence_ref": "ev:shipping"}
+      ]
+    }
+  },
+  "expected": {"eligible": false, "reasons": ["identity_conflict"], "identity.result": "ambiguous"}
+}

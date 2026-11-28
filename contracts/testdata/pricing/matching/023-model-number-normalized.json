@@ -1,0 +1,27 @@
+{
+  "id": "023-model-number-normalized",
+  "title": "wh1000xm5/B with a matching GTIN matches WH-1000XM5",
+  "notes": "Core model after the first / is dropped, case-folded and stripped of separators: WH1000XM5 on both sides. A GTIN match plus a normalized model match is a match, not identity_conflict.",
+  "spec_sections": ["3.2", "3.3"],
+  "kind": "evaluation",
+  "input": {
+    "offer": {
+      "identity": {
+        "title": "SONY WH1000XM5 headphones, black",
+        "model_number": "wh1000xm5/B",
+        "gtin": "012345678905",
+        "attributes": {"brand": "SONY", "model": "WH1000XM5", "variant": "B"}
+      },
+      "components": [
+        {"kind": "item", "amount_minor": 18900, "evidence_ref": "ev:item"},
+        {"kind": "shipping", "amount_minor": 500, "evidence_ref": "ev:shipping"}
+      ]
+    }
+  },
+  "expected": {
+    "eligible": true,
+    "reasons": [],
+    "identity.result": "match",
+    "identity.match_basis": "identifier"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "id": "017-used-grade-below-minimum",
+  "title": "A used listing graded acceptable fails min_used_grade good",
+  "spec_sections": ["4"],
+  "kind": "evaluation",
+  "input": {
+    "target": {"min_used_grade": "good"},
+    "offer": {
+      "used_grade": "acceptable",
+      "components": [
+        {"kind": "item", "amount_minor": 15000, "evidence_ref": "ev:item"},
+        {"kind": "shipping", "amount_minor": 0, "evidence_ref": "ev:shipping"}
+      ]
+    }
+  },
+  "expected": {"eligible": false, "reasons": ["condition_not_accepted"], "condition.result": "rejected"}
+}

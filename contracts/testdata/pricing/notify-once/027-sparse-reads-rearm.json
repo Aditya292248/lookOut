@@ -1,0 +1,49 @@
+{
+  "id": "027-sparse-reads-rearm",
+  "title": "Reads more than 24 h apart still re-arm by elapsed time",
+  "notes": "The cooldown starts at +30 h. The next read, at +60 h, is 30 h later: it re-arms and fires.",
+  "spec_sections": ["10.4", "10.5"],
+  "kind": "sequence",
+  "input": {
+    "reads": [
+      {
+        "at": "2026-11-01T00:00:00Z",
+        "outcome": "ok",
+        "offer": {
+          "components": [
+            {"kind": "item", "amount_minor": 19900, "evidence_ref": "ev:item"},
+            {"kind": "shipping", "amount_minor": 0, "evidence_ref": "ev:shipping"}
+          ]
+        }
+      },
+      {
+        "at": "2026-11-02T06:00:00Z",
+        "outcome": "ok",
+        "offer": {
+          "components": [
+            {"kind": "item", "amount_minor": 20100, "evidence_ref": "ev:item"},
+            {"kind": "shipping", "amount_minor": 0, "evidence_ref": "ev:shipping"}
+          ]
+        }
+      },
+      {
+        "at": "2026-11-03T12:00:00Z",
+        "outcome": "ok",
+        "offer": {
+          "components": [
+            {"kind": "item", "amount_minor": 19900, "evidence_ref": "ev:item"},
+            {"kind": "shipping", "amount_minor": 0, "evidence_ref": "ev:shipping"}
+          ]
+        }
+      }
+    ]
+  },
+  "expected": {
+    "steps": [
+      {"cap_result": "meets", "eligible": true, "armed": false, "events": ["constraint_met"]},
+      {"cap_result": "fails", "eligible": false, "armed": false, "events": []},
+      {"cap_result": "meets", "eligible": true, "armed": false, "events": ["constraint_met"]}
+    ],
+    "event_count": 2
+  }
+}

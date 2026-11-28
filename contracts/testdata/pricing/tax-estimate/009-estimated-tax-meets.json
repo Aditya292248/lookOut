@@ -1,0 +1,32 @@
+{
+  "id": "009-estimated-tax-meets",
+  "title": "Qualifies with estimated tax at most $17.94",
+  "notes": "17500 x 0.0725 = 1268.75 -> 1269. 17500 x 0.1025 = 1793.75 -> 1794. Notification: estimated tax <= $17.94.",
+  "spec_sections": ["8.2", "9.3"],
+  "kind": "evaluation",
+  "input": {
+    "target": {"cap_basis": "item+shipping+tax"},
+    "offer": {
+      "components": [
+        {"kind": "item", "amount_minor": 17000, "evidence_ref": "ev:item"},
+        {"kind": "shipping", "amount_minor": 500, "evidence_ref": "ev:shipping"}
+      ]
+    },
+    "tax_rate": {
+      "rate": "0.0725",
+      "upper_rate": "0.1025",
+      "shipping_taxable": true,
+      "fees_taxable": false,
+      "source": "fixture:7.25pct-local-uncertain-max-10.25pct"
+    }
+  },
+  "expected": {
+    "eligible": true,
+    "reasons": [],
+    "delivered_price.components[2].amount": {"amount_cents": 1269, "currency": "USD"},
+    "delivered_price.components[2].upper_bound": {"amount_cents": 1794, "currency": "USD"},
+    "cap_evaluation.amount_upper_bound": {"amount_cents": 19294, "currency": "USD"},
+    "cap_evaluation.result": "meets",
+    "cap_evaluation.uses_estimate": true
+  }
+}

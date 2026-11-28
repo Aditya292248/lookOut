@@ -1,0 +1,16 @@
+{
+  "id": "001-worked-189-plus-18-item-shipping",
+  "title": "$189 + $18 shipping matches but fails a $200 item+shipping cap",
+  "notes": "The defaults, unchanged.",
+  "spec_sections": ["1.1", "9.3", "9.4"],
+  "kind": "evaluation",
+  "input": {},
+  "expected": {
+    "eligible": false,
+    "reasons": ["exceeds_cap"],
+    "identity.result": "match",
+    "cap_evaluation.result": "fails",
+    "cap_evaluation.amount": {"amount_cents": 20700, "currency": "USD"},
+    "delivered_price.missing": ["tax"]
+  }
+}

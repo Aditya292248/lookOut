@@ -1,0 +1,20 @@
+{
+  "id": "003-worked-189-plus-5-item-shipping",
+  "title": "$189 + $5 shipping meets a $200 item+shipping cap",
+  "spec_sections": ["1.1", "9.3", "9.4"],
+  "kind": "evaluation",
+  "input": {
+    "offer": {
+      "components": [
+        {"kind": "item", "amount_minor": 18900, "evidence_ref": "ev:item"},
+        {"kind": "shipping", "amount_minor": 500, "evidence_ref": "ev:shipping"}
+      ]
+    }
+  },
+  "expected": {
+    "eligible": true,
+    "reasons": [],
+    "cap_evaluation.result": "meets",
+    "cap_evaluation.amount": {"amount_cents": 19400, "currency": "USD"}
+  }
+}

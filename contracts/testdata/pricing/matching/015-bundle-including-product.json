@@ -1,0 +1,41 @@
+{
+  "id": "015-bundle-including-product",
+  "title": "A bundle of the product plus accessories matches, at the bundle price",
+  "notes": "The product item's 12-digit GTIN equals the target's 14-digit GTIN after zero-padding.",
+  "spec_sections": ["3.2", "3.3"],
+  "kind": "evaluation",
+  "input": {
+    "offer": {
+      "identity": {
+        "role": "bundle",
+        "title": "Sony WH-1000XM5 with hard case and 2-year protection plan",
+        "model_number": null,
+        "attributes": null,
+        "bundle_items": [
+          {
+            "role": "product",
+            "description": "Sony WH-1000XM5 headphones",
+            "quantity": 1,
+            "gtin": "012345678905"
+          },
+          {"role": "accessory", "description": "Hard carrying case", "quantity": 1},
+          {"role": "service", "description": "2-year protection plan", "quantity": 1}
+        ]
+      },
+      "condition": "new",
+      "used_grade": null,
+      "components": [
+        {"kind": "item", "amount_minor": 19500, "evidence_ref": "ev:item"},
+        {"kind": "shipping", "amount_minor": 0, "evidence_ref": "ev:shipping"}
+      ]
+    }
+  },
+  "expected": {
+    "eligible": true,
+    "reasons": [],
+    "identity.result": "match",
+    "identity.packaging": "bundle",
+    "identity.match_basis": "identifier",
+    "cap_evaluation.amount": {"amount_cents": 19500, "currency": "USD"}
+  }
+}
