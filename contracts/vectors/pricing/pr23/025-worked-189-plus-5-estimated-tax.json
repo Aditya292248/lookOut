@@ -1,0 +1,31 @@
+{
+  "id": "025-worked-189-plus-5-estimated-tax",
+  "title": "$189 + $5 with exact 7.25% estimated tax: $14.07, half up",
+  "notes": "19400 x 0.0725 = 1406.5 -> 1407 (banker's rounding gives 1406). known_amount excludes estimates, so this is unknown rather than fails.",
+  "spec_sections": ["2", "8.2", "9.3"],
+  "kind": "evaluation",
+  "input": {
+    "target": {"cap_basis": "item+shipping+tax"},
+    "offer": {
+      "components": [
+        {"kind": "item", "amount_minor": 18900, "evidence_ref": "ev:item"},
+        {"kind": "shipping", "amount_minor": 500, "evidence_ref": "ev:shipping"}
+      ]
+    },
+    "tax_rate": {
+      "rate": "0.0725",
+      "upper_rate": "0.0725",
+      "shipping_taxable": true,
+      "fees_taxable": false,
+      "source": "fixture:flat-7.25pct-exact"
+    }
+  },
+  "expected": {
+    "eligible": false,
+    "reasons": ["estimated_tax_upper_bound_exceeds_cap"],
+    "delivered_price.components[2].amount": {"amount_cents": 1407, "currency": "USD"},
+    "delivered_price.total": {"amount_cents": 20807, "currency": "USD"},
+    "cap_evaluation.known_amount": {"amount_cents": 19400, "currency": "USD"},
+    "cap_evaluation.result": "unknown"
+  }
+}

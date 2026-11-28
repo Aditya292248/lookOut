@@ -1,0 +1,20 @@
+{
+  "id": "010-exact-cap-inclusive",
+  "title": "$195 + $5 = $200.00 meets a $200.00 cap (the cap is inclusive)",
+  "spec_sections": ["9.3"],
+  "kind": "evaluation",
+  "input": {
+    "offer": {
+      "components": [
+        {"kind": "item", "amount_minor": 19500, "evidence_ref": "ev:item"},
+        {"kind": "shipping", "amount_minor": 500, "evidence_ref": "ev:shipping"}
+      ]
+    }
+  },
+  "expected": {
+    "eligible": true,
+    "reasons": [],
+    "cap_evaluation.result": "meets",
+    "cap_evaluation.amount": {"amount_cents": 20000, "currency": "USD"}
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "id": "022-no-cap",
+  "title": "Without max_price, eligibility rests on identity, condition, currency and availability",
+  "notes": "Unknown shipping does not matter without a cap. The delivered price is still shown.",
+  "spec_sections": ["9"],
+  "kind": "evaluation",
+  "input": {
+    "target": {"max_price": null},
+    "offer": {
+      "components": [
+        {"kind": "item", "amount_minor": 18900, "evidence_ref": "ev:item"},
+        {"kind": "shipping", "amount_minor": null, "evidence_ref": null}
+      ]
+    }
+  },
+  "expected": {
+    "eligible": true,
+    "reasons": [],
+    "cap_evaluation": null,
+    "delivered_price.missing": ["shipping", "tax"]
+  }
+}

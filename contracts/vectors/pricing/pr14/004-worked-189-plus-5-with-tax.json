@@ -1,0 +1,24 @@
+{
+  "id": "004-worked-189-plus-5-with-tax",
+  "title": "$189 + $5 + $14.07 displayed tax = $208.07 fails",
+  "notes": "194.00 x 0.0725 = 14.065, shown as $14.07. pr23/025 computes it as an estimate.",
+  "spec_sections": ["9.3", "9.4"],
+  "kind": "evaluation",
+  "input": {
+    "target": {"cap_basis": "item+shipping+tax"},
+    "offer": {
+      "components": [
+        {"kind": "item", "amount_minor": 18900, "evidence_ref": "ev:item"},
+        {"kind": "shipping", "amount_minor": 500, "evidence_ref": "ev:shipping"},
+        {"kind": "tax", "amount_minor": 1407, "evidence_ref": "ev:tax"}
+      ]
+    }
+  },
+  "expected": {
+    "eligible": false,
+    "reasons": ["exceeds_cap"],
+    "delivered_price.total": {"amount_cents": 20807, "currency": "USD"},
+    "cap_evaluation.amount": {"amount_cents": 20807, "currency": "USD"},
+    "cap_evaluation.result": "fails"
+  }
+}

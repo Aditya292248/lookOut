@@ -1,0 +1,23 @@
+{
+  "id": "016-known-fee-counts",
+  "title": "A marketplace buyer fee counts under item+shipping",
+  "notes": "$185 + $5 = $190 would meet the cap; the $12 fee makes it $202.",
+  "spec_sections": ["7", "9.1"],
+  "kind": "evaluation",
+  "input": {
+    "offer": {
+      "components": [
+        {"kind": "item", "amount_minor": 18500, "evidence_ref": "ev:item"},
+        {"kind": "shipping", "amount_minor": 500, "evidence_ref": "ev:shipping"},
+        {"kind": "fee", "amount_minor": 1200, "label": "Buyer service fee", "evidence_ref": "ev:fee"}
+      ]
+    }
+  },
+  "expected": {
+    "eligible": false,
+    "reasons": ["exceeds_cap"],
+    "delivered_price.components[3].label": "Buyer service fee",
+    "cap_evaluation.known_amount": {"amount_cents": 20200, "currency": "USD"},
+    "cap_evaluation.result": "fails"
+  }
+}

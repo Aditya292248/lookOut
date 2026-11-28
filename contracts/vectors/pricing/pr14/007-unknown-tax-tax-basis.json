@@ -1,0 +1,22 @@
+{
+  "id": "007-unknown-tax-tax-basis",
+  "title": "Unknown tax under item+shipping+tax does not qualify",
+  "notes": "$194 would qualify at any rate under 3.09%, but the tax is unknown, so fail closed.",
+  "spec_sections": ["7.1", "9.3"],
+  "kind": "evaluation",
+  "input": {
+    "target": {"cap_basis": "item+shipping+tax"},
+    "offer": {
+      "components": [
+        {"kind": "item", "amount_minor": 18900, "evidence_ref": "ev:item"},
+        {"kind": "shipping", "amount_minor": 500, "evidence_ref": "ev:shipping"}
+      ]
+    }
+  },
+  "expected": {
+    "eligible": false,
+    "reasons": ["tax_unknown"],
+    "cap_evaluation.result": "unknown",
+    "cap_evaluation.known_amount": {"amount_cents": 19400, "currency": "USD"}
+  }
+}

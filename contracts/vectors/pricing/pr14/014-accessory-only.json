@@ -1,0 +1,28 @@
+{
+  "id": "014-accessory-only",
+  "title": "Replacement ear pads for the target model are not the product",
+  "spec_sections": ["1.1", "3.3"],
+  "kind": "evaluation",
+  "input": {
+    "offer": {
+      "identity": {
+        "role": "accessory",
+        "title": "Replacement ear pads for Sony WH-1000XM5",
+        "model_number": null,
+        "attributes": {"brand": "Generic", "model": null, "compatible_with": "WH-1000XM5"}
+      },
+      "condition": "new",
+      "used_grade": null,
+      "components": [
+        {"kind": "item", "amount_minor": 1900, "evidence_ref": "ev:item"},
+        {"kind": "shipping", "amount_minor": 0, "evidence_ref": "ev:shipping"}
+      ]
+    }
+  },
+  "expected": {
+    "eligible": false,
+    "reasons": ["accessory_only"],
+    "identity.result": "mismatch",
+    "cap_evaluation.result": "meets"
+  }
+}

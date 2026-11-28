@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Lookout matching and pricing",
-  "description": "Contract types for docs/pricing.md (PR 02). Other schemas reference the types in $defs, for example pricing.schema.json#/$defs/DeliveredPrice. The root validates one test vector from contracts/vectors/pricing/.",
+  "description": "Contract types for docs/pricing.md (PR 02). Other schemas reference the types in $defs, for example pricing.schema.json#/$defs/DeliveredPrice. The root validates one file in contracts/vectors/pricing/: the shared _defaults.json or one test vector.",
   "$ref": "#/$defs/PricingVector",
   "$defs": {
     "Cents": {
@@ -231,10 +231,9 @@
         },
         "result": {"type": "string", "enum": ["meets", "fails", "unknown"]},
         "reasons": {"$ref": "#/$defs/ReasonList"},
-        "uses_estimate": {"description": "True if an included component is estimated.", "type": "boolean"},
-        "estimated_tax_upper_bound": {
-          "description": "Present exactly when result is meets and uses_estimate is true. Notifications render it as \"qualifies with estimated tax ≤ $X\".",
-          "$ref": "#/$defs/Money"
+        "uses_estimate": {
+          "description": "True if an included component is estimated. When result is meets and this is true, notifications say \"qualifies with estimated tax ≤ $X\", where X is the upper_bound of the delivered price's tax component.",
+          "type": "boolean"
         }
       },
       "allOf": [
@@ -252,11 +251,6 @@
         {
           "if": {"properties": {"result": {"const": "fails"}}},
           "then": {"properties": {"reasons": {"contains": {"const": "exceeds_cap"}}}}
-        },
-        {
-          "if": {"properties": {"result": {"const": "meets"}, "uses_estimate": {"const": true}}},
-          "then": {"required": ["estimated_tax_upper_bound"]},
-          "else": {"properties": {"estimated_tax_upper_bound": false}}
         }
       ]
     },
@@ -272,7 +266,7 @@
       "enum": ["like_new", "very_good", "good", "acceptable"]
     },
     "Availability": {
-      "description": "Whether the offer can be bought now for delivery to the target's ship_to. A listing that does not deliver to ship_to is out_of_stock for it. Canonical here; PR 01 references it.",
+      "description": "Whether the offer can be bought now. Canonical here; PR 01 references it.",
       "type": "string",
       "enum": ["in_stock", "out_of_stock", "preorder", "unknown"]
     },
@@ -461,10 +455,10 @@
       ]
     },
     "OfferObservation": {
-      "description": "Vector input: what a successful read of one offer found for the target's ship_to. Item and shipping are always present (amount may be null). A tax component is present only if the site displayed tax; otherwise tax comes from the tax-rate input or is unknown.",
+      "description": "What a successful read of one offer found for the target's ship_to. item and shipping are always present (amount may be null). A tax component is present only if the site displayed tax. condition and used_grade absent or null mean unknown. If the listing does not ship to ship_to, shipping is unknown.",
       "type": "object",
       "additionalProperties": false,
-      "required": ["currency", "identity", "condition", "used_grade", "availability", "components"],
+      "required": ["currency", "identity", "availability", "components"],
       "properties": {
         "currency": {"$ref": "#/$defs/CurrencyCode"},
         "identity": {"$ref": "#/$defs/ListingIdentity"},
@@ -507,7 +501,8 @@
       },
       "if": {"properties": {"outcome": {"const": "ok"}}},
       "then": {"required": ["offer"]},
-      "else": {"properties": {"offer": false}}
+      "else": {"properties": {"offer": false}},
+      "description": "One read of one offer, after merging a SequenceReadPatch with the defaults. PR 01's Observation has the same shape."
     },
     "SequenceStep": {
       "description": "Expected state after one read. cap_result is null for reads that are not ok (including removed) and when the target has no max_price. eligible is the last successful evaluation, carried over by reads that change nothing.",
@@ -521,65 +516,110 @@
         "events": {"type": "array", "items": {"type": "string", "enum": ["constraint_met"]}, "maxItems": 1}
       }
     },
-    "VectorHeader": {
+    "Patch": {
+      "description": "A JSON Merge Patch (RFC 7396) applied to the matching object in _defaults.json. Objects merge recursively, null removes a member, and arrays and scalars replace. The merged result must validate against the type named where the patch is used.",
+      "type": "object"
+    },
+    "Assertions": {
+      "description": "Expected values of selected fields of the OfferEvaluation, keyed by path (for example cap_evaluation.amount or delivered_price.components[2].upper_bound). Each value is compared exactly; values at a path ending in reasons or missing are compared as sets. Fields that are not listed are not checked, but the whole computed OfferEvaluation must still validate against its schema.",
       "type": "object",
-      "required": ["id", "title", "required_from_pr", "spec_sections", "kind", "input", "expected"],
+      "required": ["eligible", "reasons"],
+      "propertyNames": {
+        "pattern": "^(identity|condition|delivered_price|cap_evaluation|eligible|reasons)(\\.[a-z_]+|\\[[0-9]+\\])*$"
+      },
+      "properties": {"eligible": {"type": "boolean"}, "reasons": {"$ref": "#/$defs/ReasonList"}}
+    },
+    "VectorDefaults": {
+      "description": "contracts/vectors/pricing/_defaults.json: the target and offer every vector starts from.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "target", "offer"],
+      "properties": {
+        "kind": {"const": "defaults"},
+        "description": {"type": "string", "maxLength": 1000},
+        "target": {"$ref": "#/$defs/EvaluationTarget"},
+        "offer": {"$ref": "#/$defs/OfferObservation"}
+      }
+    },
+    "EvaluationVector": {
+      "description": "One offer evaluated against one target.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "spec_sections", "kind", "input", "expected"],
       "properties": {
         "id": {"type": "string", "pattern": "^[0-9]{3}-[a-z0-9-]+$"},
         "title": {"type": "string", "minLength": 1, "maxLength": 200},
-        "required_from_pr": {
-          "description": "The first roadmap PR whose implementation must pass this vector: 14 matching, 15 event log, 23 tax estimation, 24 event rules.",
-          "type": "integer",
-          "enum": [14, 15, 23, 24]
-        },
         "notes": {"type": "string", "maxLength": 2000},
         "spec_sections": {
           "description": "Sections of docs/pricing.md this vector exercises.",
           "type": "array",
           "items": {"type": "string", "pattern": "^[0-9]+(\\.[0-9]+)*$"},
           "minItems": 1
-        }
-      }
-    },
-    "EvaluationVector": {
-      "description": "One offer evaluated against one target.",
-      "type": "object",
-      "$ref": "#/$defs/VectorHeader",
-      "unevaluatedProperties": false,
-      "properties": {
+        },
         "kind": {"const": "evaluation"},
         "input": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["target", "tax_rate", "offer"],
           "properties": {
-            "target": {"$ref": "#/$defs/EvaluationTarget"},
-            "tax_rate": {"oneOf": [{"$ref": "#/$defs/TaxRateInput"}, {"type": "null"}]},
-            "offer": {"$ref": "#/$defs/OfferObservation"}
+            "target": {
+              "description": "Patch over the default target; result is an EvaluationTarget.",
+              "$ref": "#/$defs/Patch"
+            },
+            "offer": {
+              "description": "Patch over the default offer; result is an OfferObservation.",
+              "$ref": "#/$defs/Patch"
+            },
+            "tax_rate": {
+              "description": "Stand-in for PR 23. Absent means no estimate is available.",
+              "$ref": "#/$defs/TaxRateInput"
+            }
           }
         },
-        "expected": {"$ref": "#/$defs/OfferEvaluation"}
+        "expected": {"$ref": "#/$defs/Assertions"}
       }
+    },
+    "SequenceReadPatch": {
+      "description": "One read in a sequence vector. For an ok read, offer patches the default offer (absent means the default offer).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["at", "outcome"],
+      "properties": {
+        "at": {"type": "string", "format": "date-time"},
+        "outcome": {"$ref": "#/$defs/ReadOutcome"},
+        "offer": {"$ref": "#/$defs/Patch"}
+      },
+      "if": {"properties": {"outcome": {"const": "ok"}}},
+      "then": {},
+      "else": {"properties": {"offer": false}}
     },
     "SequenceVector": {
       "description": "A series of reads of one offer, checking hysteresis. expected.steps has one entry per read, in order.",
       "type": "object",
-      "$ref": "#/$defs/VectorHeader",
-      "unevaluatedProperties": false,
+      "additionalProperties": false,
+      "required": ["id", "title", "spec_sections", "kind", "input", "expected"],
       "properties": {
+        "id": {"type": "string", "pattern": "^[0-9]{3}-[a-z0-9-]+$"},
+        "title": {"type": "string", "minLength": 1, "maxLength": 200},
+        "notes": {"type": "string", "maxLength": 2000},
+        "spec_sections": {
+          "description": "Sections of docs/pricing.md this vector exercises.",
+          "type": "array",
+          "items": {"type": "string", "pattern": "^[0-9]+(\\.[0-9]+)*$"},
+          "minItems": 1
+        },
         "kind": {"const": "sequence"},
         "input": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["target", "tax_rate", "reads"],
+          "required": ["reads"],
           "properties": {
-            "target": {"$ref": "#/$defs/EvaluationTarget"},
-            "tax_rate": {"oneOf": [{"$ref": "#/$defs/TaxRateInput"}, {"type": "null"}]},
+            "target": {"$ref": "#/$defs/Patch"},
+            "tax_rate": {"$ref": "#/$defs/TaxRateInput"},
             "policy": {
-              "$ref": "#/$defs/HysteresisPolicy",
-              "description": "Optional. Omitted means the defaults in HysteresisPolicy."
+              "description": "Absent means the defaults in HysteresisPolicy.",
+              "$ref": "#/$defs/HysteresisPolicy"
             },
-            "reads": {"type": "array", "items": {"$ref": "#/$defs/SequenceRead"}, "minItems": 1}
+            "reads": {"type": "array", "items": {"$ref": "#/$defs/SequenceReadPatch"}, "minItems": 1}
           }
         },
         "expected": {
@@ -593,6 +633,12 @@
         }
       }
     },
-    "PricingVector": {"oneOf": [{"$ref": "#/$defs/EvaluationVector"}, {"$ref": "#/$defs/SequenceVector"}]}
+    "PricingVector": {
+      "oneOf": [
+        {"$ref": "#/$defs/EvaluationVector"},
+        {"$ref": "#/$defs/SequenceVector"},
+        {"$ref": "#/$defs/VectorDefaults"}
+      ]
+    }
   }
 }

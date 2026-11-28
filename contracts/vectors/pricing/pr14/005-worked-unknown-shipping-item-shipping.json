@@ -1,0 +1,23 @@
+{
+  "id": "005-worked-unknown-shipping-item-shipping",
+  "title": "$189 + unknown shipping is unknown: shipping unknown",
+  "spec_sections": ["7.2", "9.3", "9.4"],
+  "kind": "evaluation",
+  "input": {
+    "offer": {
+      "components": [
+        {"kind": "item", "amount_minor": 18900, "evidence_ref": "ev:item"},
+        {"kind": "shipping", "amount_minor": null, "evidence_ref": null}
+      ]
+    }
+  },
+  "expected": {
+    "eligible": false,
+    "reasons": ["shipping_unknown"],
+    "cap_evaluation.result": "unknown",
+    "cap_evaluation.known_amount": {"amount_cents": 18900, "currency": "USD"},
+    "cap_evaluation.amount": null,
+    "delivered_price.missing": ["shipping", "tax"],
+    "delivered_price.total": null
+  }
+}

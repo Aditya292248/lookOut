@@ -1,0 +1,20 @@
+{
+  "id": "006-worked-unknown-shipping-with-tax",
+  "title": "$189 + unknown shipping under item+shipping+tax is unknown",
+  "spec_sections": ["9.3", "9.4"],
+  "kind": "evaluation",
+  "input": {
+    "target": {"cap_basis": "item+shipping+tax"},
+    "offer": {
+      "components": [
+        {"kind": "item", "amount_minor": 18900, "evidence_ref": "ev:item"},
+        {"kind": "shipping", "amount_minor": null, "evidence_ref": null}
+      ]
+    }
+  },
+  "expected": {
+    "eligible": false,
+    "reasons": ["shipping_unknown", "tax_unknown"],
+    "cap_evaluation.result": "unknown"
+  }
+}

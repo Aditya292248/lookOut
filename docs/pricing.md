@@ -1,11 +1,20 @@
 # Matching and pricing rules
 
-Status: normative for v1 (PR 02). The machine-readable contract is [`contracts/schemas/pricing.schema.json`](../contracts/schemas/pricing.schema.json). The executable examples are in [`contracts/vectors/pricing/`](../contracts/vectors/pricing/). Each vector names the first PR that must pass it:
+Status: normative for v1 (PR 02). The machine-readable contract is [`contracts/schemas/pricing.schema.json`](../contracts/schemas/pricing.schema.json). The executable examples are in [`contracts/vectors/pricing/`](../contracts/vectors/pricing/), one folder per implementing PR:
 
-- PR 14: matching, with tax observed or unknown only.
-- PR 15: the event log.
-- PR 23: tax estimation.
-- PR 24: the full event rules.
+- `pr14/`: matching, with tax observed or unknown only.
+- `pr15/`: the event log.
+- `pr23/`: tax estimation.
+- `pr24/`: the full event rules.
+
+**Deferred to PR 11 and PR 12 (reader and source adapters):** these are not covered here:
+
+- mapping each store's condition and grade labels to section 4;
+- shipping thresholds and membership shipping;
+- import charges;
+- GTIN check digits;
+- splitting a model number from its color or region suffix (section 3.2);
+- deciding a listing's `role`.
 
 The key words MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119.
 
@@ -18,7 +27,7 @@ Lookout evaluates one **offer** (one seller's listing, read for one `ship_to` de
 | Identity | Is this listing the product the user asked for? | 3 |
 | Condition | Is its condition one the user accepts? | 4 |
 | Currency | Is it priced in USD? | 5 |
-| Availability | Can it be bought now for delivery to `ship_to`? | 6 |
+| Availability | Can it be bought now? | 6 |
 | Price cap | Is its price, on the target's `cap_basis`, at or under the cap? | 7–9 |
 
 An offer is **eligible** only when every check passes. Each check that fails or cannot be resolved adds a reason code (section 11). Eligibility is what `constraint_met` fires on, subject to hysteresis (section 10).
@@ -59,7 +68,7 @@ The identity check compares the listing's identity facts with the target's ident
 
 The target identity (`TargetIdentity`) is derived from the target spec's attributes (`Spec.attributes` in PR 01) and its constraints:
 
-- `model_numbers`: the values of the attributes named `model_number` or `mpn`. Every color or region variant the user accepts must be listed (see Q2).
+- `model_numbers`: the values of the attributes named `model_number` or `mpn`, as core model numbers (section 3.2).
 - `gtins`: the values of the attributes named `gtin`. This list MAY be incomplete.
 - `attributes`: every other attribute, for example `brand: Sony` and `model: WH-1000XM5`. These are the required attributes. They are used when the listing has no identifier that decides, and to detect conflicts.
 - `bundles`: `accept` (the default) or `reject`. Taken from the constraints.
@@ -71,7 +80,12 @@ The listing identity facts (`ListingIdentity`) are:
 
 ### 3.2 Normalization
 
-- **Model numbers and MPNs:** uppercase, then remove every character that is not A–Z or 0–9. So `WH-1000XM5`, `wh1000xm5` and `WH 1000 XM5` are equal. The same rule applies to the attributes `model` and `mpn` (vector `023`).
+- **Model numbers and MPNs:**
+  - Only the **core** model number is compared. A color or region suffix after the first `/` (as in `WH-1000XM5/B`) is not part of the core. The reader records the suffix as a `variant` attribute, and the identity check compares that like any other attribute.
+  - The core is case-folded, then spaces, hyphens, underscores and dots are removed. So `WH-1000XM5`, `wh1000xm5`, `WH 1000 XM5` and `WH-1000XM5/B` are all `WH1000XM5`.
+  - Every other character is kept, so `S23` and `S23+` stay different.
+  - The same rule applies to the attributes `model` and `mpn` (vector `023`).
+  - Suffixes without a `/` (for example a trailing color letter) are brand-specific, so the reader splits them (PR 11/12).
 - **GTINs:** keep the digits only, then left-pad with zeros to 14 digits.
 - **Other attribute values:** compared case-insensitively after trimming whitespace.
 
@@ -90,7 +104,7 @@ Rules are applied in order. The first rule that decides stops the check.
    - The price checked is the price of the whole bundle.
 3. **Identifiers.** A model number decides whether it is the product. A GTIN can only confirm it.
    - **Model-number conflict.** The listing's `model_number` is not among the target's (and the target has some). If the listing's GTIN is also not among the target's: mismatch, `model_mismatch`. This is the generation rule: a WH-1000XM4 is not a WH-1000XM5, however similar the title, price or photos (vector `013`). If the GTIN *is* among the target's, the listing contradicts itself: ambiguous, `identity_conflict` (vector `024`).
-   - **Identifier match.** The `model_number` is among the target's, or the `gtin` is among the target's. If a required attribute is present on the listing and conflicts with the target (the page says XM4, the GTIN says XM5): ambiguous, `identity_conflict`. Otherwise: match, `match_basis: identifier`.
+   - **Identifier match.** The `model_number` is among the target's, or the `gtin` is among the target's. A GTIN match together with a model number that matches after normalization is a match. If a required attribute is present on the listing and conflicts with the target (the page says XM4, the GTIN says XM5): ambiguous, `identity_conflict`. Otherwise: match, `match_basis: identifier`.
    - **No decision.** A GTIN that is not in the target's list is neither a match nor a mismatch, because GTIN lists are often incomplete. Go on to step 4.
 4. **Attributes.** This step runs only if no identifier decided.
    - The target has no required attributes: ambiguous, `identity_unconfirmed`.
@@ -108,11 +122,10 @@ Conditions, best first: `new`, `open_box`, `refurbished`, `used`. A fifth value,
 
 - `used` has an optional grade: `like_new` > `very_good` > `good` > `acceptable`. A target MAY set `min_used_grade`.
 - The target lists `accepted_conditions` explicitly. "Used is fine" normalizes (PR 19) to `[new, open_box, refurbished, used]`.
-- Source labels are mapped to these values per source (PR 11, PR 12). When a source's used grade falls between two of these, it maps to the worse one.
 
 Rules:
 
-- Condition unknown: `condition_unknown`. A source adapter MAY declare a documented default (for example "this retailer sells only new stock"). That default counts as observed.
+- Condition unknown: `condition_unknown`.
 - Condition not in `accepted_conditions`, or `for_parts`: `condition_not_accepted`.
 - `used`, the target sets `min_used_grade`, and the grade is unknown: `condition_unknown`.
 - `used`, and the grade is worse than `min_used_grade`: `condition_not_accepted` (vector `017`).
@@ -122,16 +135,16 @@ Rules:
 v1 supports US destinations, prices in USD and US sales tax.
 
 - **Currency.** An offer not priced in USD is not eligible, with reason `currency_not_usd`. Lookout does not convert it. Its delivered price and cap evaluation are `null`, because there is no USD amount to compare. It is still tracked and shown (vector `012`).
-- **`ship_to`.** Every target has a `ship_to`: country `US` and a 5-digit ZIP code. Shipping, tax and availability are read for that ZIP. An amount that was shown for another destination, or for no destination, is not an observation for this ZIP. The exception is a national flat rate that does not depend on the destination; that counts as observed.
-- **Import charges.** An offer that ships from outside the US records any import charge it shows as a `fee`. If it shows none, it records a `fee` with an unknown amount, so it fails closed on the bases that include fees.
+- **`ship_to`.** Every target has a `ship_to`: country `US` and a 5-digit ZIP code. Shipping and tax are read for that ZIP. An amount shown for another destination, or for no destination, is not an observation for this ZIP. The exception is a national flat rate that does not depend on the destination, which counts as observed.
+- **Delivery.** If the listing does not ship to `ship_to`, its shipping is **unknown**. So it fails closed on every basis that includes shipping (Q6).
 
 ## 6. Availability
 
-Availability is read for the target's `ship_to`.
-
 - `in_stock` passes.
-- `out_of_stock` or `preorder` fails with `not_in_stock`. A listing that does not deliver to `ship_to` is `out_of_stock` for it.
+- `out_of_stock` or `preorder` fails with `not_in_stock`.
 - `unknown` fails with `availability_unknown`.
+
+Availability is a hard constraint, because restock events (PR 24) depend on it.
 
 A read that does not succeed (`blocked`, `login_required`, `missing_price` or `error`) is not an observation of anything. It never becomes a stock or removal event. A `removed` read (a confirmed removal) is definite (section 10).
 
@@ -145,8 +158,8 @@ Every delivered price has exactly one `item`, one `shipping` and one `tax` compo
 
 | Component | What it is |
 |---|---|
-| `item` | The price of one unit in the offer's condition, as the page charges it. A crossed-out price, a member price, a coupon price, or a price for another variant does not count (PR 11). |
-| `shipping` | The cheapest delivery to `ship_to` for this one item, without a membership. Free shipping is an observed $0.00. "Calculated at checkout" is unknown. |
+| `item` | The price of one unit in the offer's condition, as the page charges it. A crossed-out price, or the price of a different variant, does not count. |
+| `shipping` | Delivery to `ship_to` for this one item. Free shipping is an observed $0.00. "Calculated at checkout", or no delivery to `ship_to`, is unknown. |
 | `tax` | US sales tax for `ship_to`: observed, estimated (PR 23) or unknown (section 8). |
 | `fee` | A mandatory charge shown before checkout that is neither tax nor shipping, for example a marketplace buyer fee or a state e-waste fee. Optional add-ons are not fees. If the page says a fee applies but not how much, record the fee with an unknown amount. A fee has a `label`. |
 
@@ -196,14 +209,19 @@ If any part of the base is unknown, the tax is unknown.
 Rules:
 
 - The cap check uses the **upper bound** (section 9), so an estimate can never make an offer qualify that the highest plausible rate would push over the cap.
-- When an offer qualifies using estimated tax, the cap evaluation carries `estimated_tax_upper_bound`. Events and matches render it as **"qualifies with estimated tax ≤ $X"** (vector `009`). The rendering belongs to the notification layer.
+- When an offer qualifies using estimated tax, the cap evaluation has `uses_estimate: true`, and its `amount_upper_bound` is the basis total at the highest rate. Notifications say **"qualifies with estimated tax ≤ $X"**, where X is the `upper_bound` of the delivered price's tax component (vector `009`). The wording belongs to the notification layer, not the contract.
 - **States with no statewide sales tax resolve exactly:** Oregon, Montana, New Hampshire and Delaware give `rate = upper_rate = 0` (vector `011`). Alaska has local taxes only, so it resolves exactly only where the local rate for the ZIP is known (Q4). Provenance stays `estimated`, because the category flag is still Lookout's inference.
 - **Marketplace-facilitator laws** mean marketplaces collect tax on used and private-seller listings too. Seller type does not change the estimate.
 - No rate for the ZIP or category: tax is `unknown`.
 
 ## 9. Cap evaluation
 
-If the target has no `max_price`, the price check is skipped and passes. The cap evaluation is then `null`, and unknown components do not affect eligibility (vector `022`).
+**A target MAY have no `max_price`.** In that case:
+
+- `cap_evaluation` is `null`.
+- Eligibility rests on identity, condition, currency and availability alone.
+- Unknown price components do not affect eligibility.
+- The delivered price is still computed and shown (vector `022`).
 
 ### 9.1 `cap_basis`
 
@@ -229,7 +247,7 @@ The cap is **inclusive**: $200.00 meets a $200.00 cap (vector `010`). The rules 
 
 1. If `known_amount` > cap, the result is **`fails`**, with reason `exceeds_cap`. Add a `<kind>_unknown` reason for each included component that is unknown. The offer fails whatever the unknowns and estimates turn out to be.
 2. If any included component is unknown, the result is **`unknown`**. Add one reason per unknown kind: `item_unknown`, `shipping_unknown`, `tax_unknown` or `fee_unknown`.
-3. If `amount_upper_bound` ≤ cap, the result is **`meets`**, with no reasons. If an estimate was included, `uses_estimate` is true and `estimated_tax_upper_bound` is set.
+3. If `amount_upper_bound` ≤ cap, the result is **`meets`**, with no reasons. If an estimate was included, `uses_estimate` is true.
 4. Otherwise an estimate may push the total over the cap, and the result is **`unknown`** with reason `estimated_tax_upper_bound_exceeds_cap` (vector `008`). This is fail closed: the offer might qualify, but Lookout cannot show that it does. PR 23 MAY add a lower rate, which would make some of these cases `fails`.
 
 Only `meets` passes. `fails` and `unknown` are both not eligible. The difference matters to the user ("over the cap" versus "can't tell yet") and to hysteresis (section 10). Components outside the basis never affect the result.
@@ -253,7 +271,7 @@ This section defines when `constraint_met` fires. PR 24 adds `new_match`, `price
 Hysteresis state is kept per (target revision, offer):
 
 - `armed`: whether `constraint_met` may fire. It starts `true`.
-- `ineligible_since`: the time of the first definitely-ineligible read since the offer last fired. It starts `null`.
+- `ineligible_since`: the time of the first successful read that saw the offer definitely ineligible, counted since the offer was last seen eligible. It starts `null`.
 
 A new target revision starts fresh state for every offer, because a changed constraint is a new question.
 
@@ -275,20 +293,19 @@ An ineligible evaluation is **definite** if at least one of its reasons is not u
 
 ### 10.4 Rules per read
 
-- **Reads that do not succeed** (`blocked`, `login_required`, `missing_price`, `error`) change nothing and fire nothing. The last evaluation stays as it was, for display.
-- **A successful read** (`ok`) is evaluated in full. `removed` is treated as definitely ineligible.
-  - **Eligible:** set `ineligible_since` to `null`. If `armed` is true, fire `constraint_met` and set `armed` to false.
-  - **Ineligible and unresolved:** nothing changes. An unknown is not evidence that the offer left the cap.
-  - **Definitely ineligible, while not armed:** re-arm (set `armed` to true and `ineligible_since` to `null`) if either condition holds:
-    - **Margin:** the cap result is `fails` and `known_amount` ≥ cap + margin.
-    - **Cooldown:** `ineligible_since` is set, and this read's time minus `ineligible_since` ≥ `cooldown_seconds`.
+Re-arming depends on state and elapsed time, not on how many reads there were or how far apart they were.
 
-    Otherwise, if `ineligible_since` is `null`, set it to this read's time.
-  - **Definitely ineligible, while armed:** nothing changes.
+- **A read that does not succeed** (`blocked`, `login_required`, `missing_price` or `error`) changes nothing. It fires nothing, and the last evaluation stays as it was, for display.
+- **A successful read** (`ok`, or `removed`, which counts as definitely ineligible). Apply the steps in this order:
+  1. **Cooldown check.** If `armed` is false, `ineligible_since` is set, and the read time minus `ineligible_since` is at least `cooldown_seconds`, set `armed` to true and `ineligible_since` to `null`. This check runs on *every* successful read, eligible or not. So an offer that was last seen over the cap 24 h or more ago re-arms on its next read, however sparse the reads are (vector `027`).
+  2. **Eligible:** set `ineligible_since` to `null`. If `armed` is true, fire `constraint_met` and set `armed` to false.
+  3. **Definitely ineligible:**
+     - If `armed` is false, the cap result is `fails`, and `known_amount` ≥ cap + margin, set `armed` to true. This is the **margin** rule.
+     - Then, if `armed` is false and `ineligible_since` is `null`, set `ineligible_since` to this read's time.
+     - If `armed` became true, set `ineligible_since` to `null`.
+  4. **Ineligible and unresolved:** nothing more changes. An unknown is not evidence that the offer left the cap, so it neither starts the cooldown nor stops one that has started.
 
-The cooldown is wall-clock time from the first definite read. Reads in between that do not succeed, or are unresolved, neither reset it nor end it. But re-arming by cooldown needs a **second** definite read at least `cooldown_seconds` after the first. If an offer is read less often than the cooldown, the cooldown can't re-arm it; only the margin can. This is deliberate: one observation can't show that an offer stayed out of range for a day.
-
-Without a `max_price` the margin rule cannot apply, so only the cooldown can re-arm.
+The cooldown is wall-clock time since the first read that saw the offer definitely ineligible. Only an eligible read resets it. Reads that do not succeed, or are unresolved, neither reset it nor extend it. Without a `max_price` the margin rule never applies, so only the cooldown can re-arm.
 
 ### 10.5 Examples
 
@@ -299,6 +316,7 @@ All use a cap of $200.00, the `item+shipping` basis, free shipping and the defau
 - **Cooldown:** 199.00 (fires) → 201.00 at +1 h → blocked at +12 h → 201.00 at +25 h (re-arms) → 199.00 at +26 h (fires) (vector `020`).
 - **Reads that do not succeed** (the PR 15 replay): 219.00 → blocked → 189.00 (fires) → error → login required → 189.00 → missing price → shipping unknown → 189.00. One event and no removal (vector `021`).
 - **Removal:** 199.00 (fires) → removed at +1 h → removed at +26 h (re-arms) → 199.00 at +27 h (fires) (vector `026`).
+- **Sparse reads:** 199.00 (fires) → 201.00 at +30 h (the cooldown starts) → 199.00 at +60 h (30 h later: re-arms and fires) (vector `027`).
 
 Hysteresis is per offer, so two different offers that both qualify each fire once. PR 22 and PR 24 decide how these are grouped into notifications.
 
@@ -323,7 +341,8 @@ Reason lists are sets: their order carries no meaning.
 ## 12. Open questions
 
 - **Q1. Bundles by default.** v1 accepts a bundle whose extras are all accessories or services, and checks the whole bundle price. Should the default be `reject`?
-- **Q2. Model-number variants.** Color and region suffixes (`WH-1000XM5/B`) are distinct after normalization, so PR 19 has to list each accepted variant. A suffix rule per brand could come later, using PR 05 data.
+- **Q2. Variant suffixes without a slash.** Section 3.2 splits off a suffix after `/`. Brand-specific suffixes without a separator are split by the reader (PR 11/12). Is a per-brand table needed, or are PR 05's evaluation cases enough to justify one later?
 - **Q3. Fees on `item+shipping`.** Fees are included because they are unavoidable. If users take "including shipping" literally, the spec needs a separate basis.
 - **Q4. Alaska and Montana local taxes.** PR 23 decides whether these resolve exactly by ZIP or use an upper bound.
 - **Q5. Inferred attributes as required attributes.** Section 3.1 treats every non-identifier attribute as required, including inferred ones. That relies on PR 19 letting the user correct inferences before discovery. A wrong inference makes correct listings mismatch. The alternative is to require only `source: user` attributes.
+- **Q6. Undeliverable offers on the `item` basis.** Section 5 makes an offer that does not ship to `ship_to` have unknown shipping. That fails closed on the bases that include shipping. On the `item` basis shipping is not included, so an undeliverable offer could qualify. Should the `item` basis also require shipping to be known, or should "does not ship here" make the offer `out_of_stock`?

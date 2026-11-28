@@ -1,0 +1,26 @@
+{
+  "id": "013-previous-generation",
+  "title": "A WH-1000XM4 listing does not match a WH-1000XM5 target",
+  "notes": "The price meets the cap. Identity alone makes it ineligible.",
+  "spec_sections": ["3.3"],
+  "kind": "evaluation",
+  "input": {
+    "offer": {
+      "identity": {
+        "title": "Sony WH-1000XM4 Wireless Noise Canceling Headphones",
+        "model_number": "WH-1000XM4",
+        "attributes": {"model": "WH-1000XM4"}
+      },
+      "components": [
+        {"kind": "item", "amount_minor": 14800, "evidence_ref": "ev:item"},
+        {"kind": "shipping", "amount_minor": 0, "evidence_ref": "ev:shipping"}
+      ]
+    }
+  },
+  "expected": {
+    "eligible": false,
+    "reasons": ["model_mismatch"],
+    "identity.result": "mismatch",
+    "cap_evaluation.result": "meets"
+  }
+}
