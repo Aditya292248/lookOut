@@ -16,19 +16,7 @@
             "confidence": 0.99
           },
           {
-            "name": "product_line",
-            "value": "WH-1000X",
-            "source": "inferred",
-            "confidence": 0.95
-          },
-          {
-            "name": "form_factor",
-            "value": "over-ear wireless",
-            "source": "inferred",
-            "confidence": 0.9
-          },
-          {
-            "name": "model",
+            "name": "model_number",
             "value": "WH-1000XM5",
             "source": "user"
           }

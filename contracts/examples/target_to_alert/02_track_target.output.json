@@ -13,18 +13,6 @@
           "value": "Sony",
           "source": "inferred",
           "confidence": 0.99
-        },
-        {
-          "name": "product_line",
-          "value": "WH-1000X",
-          "source": "inferred",
-          "confidence": 0.95
-        },
-        {
-          "name": "form_factor",
-          "value": "over-ear wireless",
-          "source": "inferred",
-          "confidence": 0.9
         }
       ]
     },
@@ -51,7 +39,7 @@
     ],
     "clarifications": [
       {
-        "attribute": "model",
+        "attribute": "model_number",
         "question": "Which generation do you want: WH-1000XM4 or WH-1000XM5?",
         "options": [
           "WH-1000XM4",

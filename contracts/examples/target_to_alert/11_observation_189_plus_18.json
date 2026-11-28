@@ -22,7 +22,6 @@
     "condition": "used",
     "used_grade": "good",
     "availability": "in_stock",
-    "ships_to_destination": true,
     "components": [
       {
         "kind": "item",

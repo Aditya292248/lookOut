@@ -54,39 +54,17 @@
             },
             {
               "kind": "tax",
-              "amount": {
-                "amount_cents": 1501,
-                "currency": "USD"
-              },
-              "provenance": "estimated",
-              "evidence_ref": null,
-              "upper_bound": {
-                "amount_cents": 1501,
-                "currency": "USD"
-              },
-              "estimate": {
-                "rate": "0.0725",
-                "upper_rate": "0.0725",
-                "taxable_base": {
-                  "amount_cents": 20700,
-                  "currency": "USD"
-                },
-                "shipping_taxable": true,
-                "fees_taxable": false,
-                "source": "fixture:flat-7.25pct-exact"
-              }
+              "amount": null,
+              "provenance": "unknown",
+              "evidence_ref": null
             }
           ],
-          "total": {
-            "amount_cents": 22201,
-            "currency": "USD"
-          },
-          "total_upper_bound": {
-            "amount_cents": 22201,
-            "currency": "USD"
-          },
-          "complete": true,
-          "missing": []
+          "total": null,
+          "total_upper_bound": null,
+          "complete": false,
+          "missing": [
+            "tax"
+          ]
         },
         "cap_evaluation": {
           "cap": {
@@ -94,11 +72,6 @@
             "currency": "USD"
           },
           "cap_basis": "item+shipping",
-          "included": [
-            "item",
-            "shipping",
-            "fee"
-          ],
           "known_amount": {
             "amount_cents": 20700,
             "currency": "USD"

@@ -71,8 +71,8 @@ The target's constraint names (`max_price`, `cap_basis`, `accepted_conditions`, 
 
 1. **Create and clarify (steps 01–04).** `track_target` asks for Sony WH-1000X headphones under $200 (`20000` cents) `item+shipping`, ship to 60601. The model is ambiguous, so the assistant clarifies with `update_target`.
 2. **Discovery (steps 05–10).** The discovery request goes out, the agent makes source-tool calls, and the discovery response comes back with one candidate URL. The provider session is deleted.
-3. **First read (steps 11–13).** Lookout's reader sees item 18900 + shipping 1800 cents. `get_matches` returns PR 02 vector 001's evaluation: $207.00 `item+shipping` fails the cap (`exceeds_cap`). The 7.25% estimated tax is in the delivered total ($222.01) but outside this basis.
-4. **The change (steps 14–15).** A scheduled read sees shipping drop to 500 cents. One `constraint_met` event carries PR 02 vector 003's evaluation: $194.00 meets the cap.
+3. **First read (steps 11–13).** Lookout's reader sees item 18900 + shipping 1800 cents. `get_matches` shows $207.00 `item+shipping` failing the cap (`exceeds_cap`), as in PR 02 vector `pr14/001`. Tax is not displayed, so it is unknown and the delivered total is null, but tax is outside this basis.
+4. **The change (steps 14–15).** A scheduled read sees shipping drop to 500 cents. One `constraint_met` event follows: $194.00 meets the cap, as in vector `pr14/003`.
 5. **Delivery (steps 16–18).** The assistant reads the event through `get_events`. The webhook body carries the same `event_id`.
 6. **Wrap-up (steps 19–24).** `report_feedback`, `list_targets`, `stop_tracking`.
 
