@@ -30,7 +30,7 @@
               "items": { "$ref": "target.schema.json#/$defs/AttributeInput" }
             },
             "constraints": { "$ref": "target.schema.json#/$defs/ConstraintsInput" },
-            "ship_to": { "$ref": "common.schema.json#/$defs/ShipTo" },
+            "ship_to": { "$ref": "pricing.schema.json#/$defs/ShipTo" },
             "discovery": { "$ref": "target.schema.json#/$defs/DiscoveryOptions" },
             "notify_channel_ids": {
               "type": "array",

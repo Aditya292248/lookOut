@@ -101,8 +101,28 @@ def errors_for(registry: Registry, ref: str, payload: Any) -> list[ValidationErr
     return sorted(make_validator(registry, ref).iter_errors(payload), key=lambda e: list(e.absolute_path))
 
 
-def describe(err: ValidationError) -> str:
-    where = "/".join(str(p) for p in err.absolute_path) or "(root)"
+def instance_path(err: ValidationError, root: Any) -> str:
+    """Slash-joined path of the offending value.
+
+    jsonschema reports an error from a `false` subschema (for example
+    `"properties": {"offer": false}`) at the parent object, without the
+    property name. Recover it by finding the property whose value is the
+    rejected instance.
+    """
+    parts = [str(p) for p in err.absolute_path]
+    if err.validator is None and err.parent is None:
+        node = root
+        for p in err.absolute_path:
+            node = node[p]
+        if isinstance(node, dict):
+            keys = [k for k, v in node.items() if v is err.instance]
+            if len(keys) == 1:
+                parts.append(keys[0])
+    return "/".join(parts)
+
+
+def describe(err: ValidationError, root: Any) -> str:
+    where = instance_path(err, root) or "(root)"
     message = err.message if len(err.message) <= 200 else f"{err.message[:80]} ... {err.message[-110:]}"
     return f"{where}: {message}"
 
@@ -164,7 +184,7 @@ def main() -> int:
             if errs:
                 fail(label)
                 for err in errs:
-                    print(f"        {describe(err)}")
+                    print(f"        {describe(err, payload)}")
             else:
                 ok(label)
         unlisted = {p.name for p in example_dir.glob("*.json")} - listed - {"manifest.json"}
@@ -199,43 +219,58 @@ def main() -> int:
                 return copy.deepcopy(payload)
         raise SystemExit(f"example ending in {suffix!r} not found")
 
-    negatives: list[tuple[str, str, Any]] = []
+    # Each case names the path where the error must be reported, so a case
+    # cannot pass because some unrelated part of the payload is invalid.
+    negatives: list[tuple[str, str, Any, str]] = []
 
     resp = find("_discovery_response.json")
-    resp["candidates"][0]["price"] = {"amount": "189.00", "currency": "USD"}
-    negatives.append(("discovery Response candidate with a price field", "discovery_provider.schema.json#/$defs/Response", resp))
+    resp["candidates"][0]["price"] = {"amount_cents": 18900, "currency": "USD"}
+    negatives.append(("discovery Response candidate with a price field", "discovery_provider.schema.json#/$defs/Response", resp, "candidates/0"))
 
     resp = find("_discovery_response.json")
     resp["candidates"][0]["claimed_identity"]["shipping"] = "5.00"
-    negatives.append(("discovery candidate smuggling shipping in claimed_identity", "discovery_provider.schema.json#/$defs/Response", resp))
+    negatives.append(("discovery candidate smuggling shipping in claimed_identity", "discovery_provider.schema.json#/$defs/Response", resp, "candidates/0/claimed_identity"))
 
     agent_out = {"candidates": [dict(find("_discovery_response.json")["candidates"][0], in_stock=True)]}
-    negatives.append(("agent output candidate with in_stock", "discovery_provider.schema.json#/$defs/AgentOutput", agent_out))
+    negatives.append(("agent output candidate with in_stock", "discovery_provider.schema.json#/$defs/AgentOutput", agent_out, "candidates/0"))
 
     req = find("_discovery_request.json")
     req["lessons"] = [{"text": "prefer marketplace.example"}]
-    negatives.append(("discovery Request with lessons before the Reflexion phase", "discovery_provider.schema.json#/$defs/Request", req))
+    negatives.append(("discovery Request with lessons before the Reflexion phase", "discovery_provider.schema.json#/$defs/Request", req, "lessons"))
 
     open_in = find("open_listing.input.json")
     open_in["action"] = "click"
-    negatives.append(("source-tools open_listing with a click action", "source_tools.schema.json#/$defs/OpenListingInput", open_in))
+    negatives.append(("source-tools open_listing with a click action", "source_tools.schema.json#/$defs/OpenListingInput", open_in, ""))
 
     track = find("_track_target.input.json")
     del track["idempotency_key"]
-    negatives.append(("track_target without idempotency_key", "track_target.schema.json#/$defs/Input", track))
+    negatives.append(("track_target without idempotency_key", "track_target.schema.json#/$defs/Input", track, ""))
+
+    track = find("_track_target.input.json")
+    track["constraints"]["max_price"] = {"amount": "200.00", "currency": "USD"}
+    negatives.append(("track_target max_price as a decimal string instead of cents", "track_target.schema.json#/$defs/Input", track, "constraints/max_price"))
 
     obs = find("_observation_189_plus_18.json")
     obs["outcome"] = "blocked"
-    negatives.append(("blocked observation carrying a price", "offer.schema.json#/$defs/Observation", obs))
+    negatives.append(("blocked observation carrying listing data (price, availability)", "offer.schema.json#/$defs/Observation", obs, "offer"))
 
-    for label, ref, payload in negatives:
+    evt = find("_event_constraint_met.json")
+    evt["data"]["evaluation"] = find("_get_matches.output.json")["matches"][0]["evaluation"]
+    negatives.append(("constraint_met event whose evaluation is not eligible", "event.schema.json#/$defs/Event", evt, "data/evaluation/eligible"))
+
+    for label, ref, payload, expected_path in negatives:
         errs = errors_for(registry, ref, payload)
-        if errs:
+        paths = [instance_path(e, payload) for e in errs]
+        if not errs:
+            fail(f"accepted {label}")
+        elif expected_path not in paths or not all(p.startswith(expected_path) for p in paths):
+            fail(f"rejected {label}, but not (only) at /{expected_path}")
+            for err in errs:
+                print(f"        {describe(err, payload)}")
+        else:
             ok(f"rejects {label}")
             for err in errs[:3]:
-                print(f"        {describe(err)}")
-        else:
-            fail(f"accepted {label}")
+                print(f"        {describe(err, payload)}")
 
     print()
     if failures:

@@ -25,7 +25,7 @@
         "lifecycle": { "$ref": "#/$defs/Lifecycle" },
         "spec": { "$ref": "#/$defs/Spec" },
         "constraints": { "$ref": "#/$defs/Constraints" },
-        "ship_to": { "$ref": "common.schema.json#/$defs/ShipTo" },
+        "ship_to": { "$ref": "pricing.schema.json#/$defs/ShipTo" },
         "notify_channel_ids": {
           "description": "Tenant-registered notification channels (see notification_channel.schema.json). Empty means the tenant's default channels.",
           "type": "array",
@@ -129,25 +129,25 @@
       }
     },
     "Constraints": {
-      "description": "Hard constraints. Each one is evaluated against a single offer (PR 14).",
+      "description": "Hard constraints. Each one is evaluated against a single offer (PR 14) using the rules in docs/pricing.md. Field names follow pricing.schema.json#/$defs/EvaluationTarget. Without max_price the price check is skipped and cap evaluations are null.",
       "type": "object",
       "additionalProperties": false,
-      "required": ["cap_basis", "conditions"],
+      "required": ["cap_basis", "accepted_conditions", "bundles"],
       "properties": {
         "max_price": { "$ref": "pricing.schema.json#/$defs/Money" },
         "cap_basis": { "$ref": "pricing.schema.json#/$defs/CapBasis" },
-        "conditions": {
+        "accepted_conditions": {
+          "description": "Listed explicitly; accepting a worse condition does not imply the better ones.",
           "type": "array",
           "minItems": 1,
           "uniqueItems": true,
-          "items": { "$ref": "common.schema.json#/$defs/Condition" }
+          "items": { "$ref": "pricing.schema.json#/$defs/AcceptableCondition" }
         },
-        "exclude_terms": {
-          "description": "Listings whose title contains any of these terms are not matches (e.g. `case only`).",
-          "type": "array",
-          "maxItems": 20,
-          "uniqueItems": true,
-          "items": { "type": "string", "minLength": 1, "maxLength": 100 }
+        "min_used_grade": { "$ref": "pricing.schema.json#/$defs/UsedGrade" },
+        "bundles": {
+          "description": "Whether a bundle that includes the product counts. Maps to TargetIdentity.bundles in pricing.schema.json.",
+          "type": "string",
+          "enum": ["accept", "reject"]
         }
       }
     },
@@ -161,18 +161,18 @@
           "$ref": "pricing.schema.json#/$defs/CapBasis",
           "default": "item+shipping"
         },
-        "conditions": {
+        "accepted_conditions": {
           "type": "array",
           "minItems": 1,
           "uniqueItems": true,
-          "items": { "$ref": "common.schema.json#/$defs/Condition" },
+          "items": { "$ref": "pricing.schema.json#/$defs/AcceptableCondition" },
           "default": ["new"]
         },
-        "exclude_terms": {
-          "type": "array",
-          "maxItems": 20,
-          "uniqueItems": true,
-          "items": { "type": "string", "minLength": 1, "maxLength": 100 }
+        "min_used_grade": { "$ref": "pricing.schema.json#/$defs/UsedGrade" },
+        "bundles": {
+          "type": "string",
+          "enum": ["accept", "reject"],
+          "default": "accept"
         }
       }
     },

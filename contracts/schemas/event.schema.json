@@ -107,13 +107,17 @@
       }
     },
     "ConstraintMetData": {
-      "description": "The offer now meets every hard constraint of this target revision. Hysteresis means a price flapping across the cap fires this once (decision 7).",
+      "description": "The offer now meets every hard constraint of this target revision: its evaluation is eligible. Re-notification follows pricing.schema.json#/$defs/HysteresisPolicy, so a price flapping across the cap fires this once (decision 7, docs/pricing.md section 10).",
       "type": "object",
       "additionalProperties": false,
-      "required": ["delivered_price", "cap_evaluation", "previous_cap_evaluation", "trigger", "changed_components"],
+      "required": ["evaluation", "previous_cap_evaluation", "trigger", "changed_components"],
       "properties": {
-        "delivered_price": { "$ref": "pricing.schema.json#/$defs/DeliveredPrice" },
-        "cap_evaluation": { "$ref": "pricing.schema.json#/$defs/CapEvaluation" },
+        "evaluation": {
+          "allOf": [
+            { "$ref": "pricing.schema.json#/$defs/OfferEvaluation" },
+            { "properties": { "eligible": { "const": true } } }
+          ]
+        },
         "previous_cap_evaluation": {
           "description": "Null on a first observation that already qualifies.",
           "oneOf": [{ "$ref": "pricing.schema.json#/$defs/CapEvaluation" }, { "type": "null" }]
@@ -126,10 +130,10 @@
       }
     },
     "ChangedComponents": {
-      "description": "Which delivered-price components changed since the previous observation.",
+      "description": "Which delivered-price component kinds changed since the previous successful observation.",
       "type": "array",
       "uniqueItems": true,
-      "items": { "type": "string", "enum": ["item", "shipping", "tax", "fees"] }
+      "items": { "$ref": "pricing.schema.json#/$defs/ComponentKind" }
     }
   }
 }

@@ -79,7 +79,7 @@
             "properties": {
               "url": { "$ref": "common.schema.json#/$defs/HttpsUrl" },
               "title": { "type": "string", "minLength": 1, "maxLength": 300 },
-              "condition": { "$ref": "common.schema.json#/$defs/Condition" }
+              "condition": { "$ref": "pricing.schema.json#/$defs/Condition" }
             }
           }
         }

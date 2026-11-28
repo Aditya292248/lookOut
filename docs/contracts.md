@@ -19,7 +19,7 @@ The run token is never part of a serialized contract. `discovery_provider.schema
 
 A discovery agent's output is a list of `{url, claimed_identity, rationale}` and nothing else (`discovery_provider.schema.json#/$defs/Candidate`). Both `Candidate` and `ProductIdentity` are closed, so a candidate that carries `price`, `shipping` or `in_stock` makes the whole response invalid. Lookout does not strip the field and continue. The source tools also omit price and stock from what they show the agent, so the agent has nothing to repeat back.
 
-Price, shipping, tax and availability enter the system in exactly one place: an `Observation` (`offer.schema.json`) produced by Lookout's deterministic reader or a source adapter. Only an observation with `outcome: ok` may carry them. A blocked, login-walled or failed read carries no price and can never become a stock or removal event.
+Price, shipping, tax and availability enter the system in exactly one place: an `Observation` (`offer.schema.json`) produced by Lookout's deterministic reader or a source adapter. Only an observation with `outcome: ok` may carry listing data, as PR 02's `OfferObservation` (listed components in minor units, condition, availability). A blocked, login-walled or failed read carries no listing data and can never become a stock or removal event. The delivered price, any estimated tax, and the cap check are derived from observations by the rules in [`pricing.md`](pricing.md). They appear on matches and events as PR 02's `OfferEvaluation`, never on the observation itself.
 
 ## Idempotency and concurrency
 
@@ -44,27 +44,35 @@ If `track_target` gets an ambiguous spec, for example a model that could be XM4 
 
 Channels (`webhook`, `email`, `ntfy`, `telegram`) are registered and verified per tenant, and targets refer to them by `channel_id`. An assistant therefore cannot point deliveries at an arbitrary URL. A `Notification` is one delivery attempt of one event. Its `message` is what a person reads. For webhooks it is also the signed request body, with the full event attached.
 
-## Pricing references
+## Money and pricing references
 
-Money and price breakdowns belong to PR 02, in `contracts/schemas/pricing.schema.json`. These contracts reference it and do not redefine it:
+**Money is integer US cents:** `{"amount_cents": 20000, "currency": "USD"}` is $200.00. There are no floats and no decimal strings. A listed component read from a page uses `amount_minor` in the listing's currency, and anything other than USD makes the offer ineligible. Discovery budgets are separate plain integers in USD cents (`max_spend_usd_cents`), matching the provider's spend control.
+
+`contracts/schemas/pricing.schema.json` (PR 02, rules in [`pricing.md`](pricing.md)) is canonical for money, prices and the shared enums. These contracts reference it and redefine none of it:
 
 | Reference | Used by |
 |---|---|
-| `pricing.schema.json#/$defs/Money` | target `max_price` |
-| `pricing.schema.json#/$defs/CapBasis` | target `cap_basis` |
-| `pricing.schema.json#/$defs/DeliveredPrice` | observation, match and event prices |
-| `pricing.schema.json#/$defs/CapEvaluation` | match and event cap checks |
+| `Money` | target `max_price` |
+| `CapBasis` | target `cap_basis` (default `item+shipping`) |
+| `ShipTo` | target, observation |
+| `AcceptableCondition`, `UsedGrade` | target `accepted_conditions`, `min_used_grade` |
+| `Condition`, `UsedGrade`, `Availability` | offers, match summaries, identity evidence |
+| `ReadOutcome` | observation outcome, match freshness |
+| `OfferObservation` | what a successful observation read |
+| `OfferEvaluation` | match `evaluation`, constraint_met `evaluation` (contains `DeliveredPrice`, `CapEvaluation`, reason codes) |
+| `DeliveredPrice`, `CapEvaluation` | new_match, price_drop and restock event data, `previous_cap_evaluation` |
+| `ComponentKind` | event `changed_components` |
 
-`PriceComponent` is reached through `DeliveredPrice` and `CapEvaluation`.
+The target's constraint names (`max_price`, `cap_basis`, `accepted_conditions`, `min_used_grade`, `bundles`, plus `ship_to`) follow PR 02's `EvaluationTarget`. Its `identity` (model numbers, GTINs, required attributes) is derived from the target spec by normalization (PR 19).
 
 ## Worked example
 
 [`contracts/examples/target_to_alert/`](../contracts/examples/target_to_alert/) is the roadmap story as 24 payloads. `manifest.json` names the schema each payload must validate against.
 
-1. **Create and clarify (steps 01–04).** `track_target` asks for Sony WH-1000X headphones under $200 `item+shipping`, ship to 10001. The model is ambiguous, so the assistant clarifies with `update_target`.
+1. **Create and clarify (steps 01–04).** `track_target` asks for Sony WH-1000X headphones under $200 (`20000` cents) `item+shipping`, ship to 60601. The model is ambiguous, so the assistant clarifies with `update_target`.
 2. **Discovery (steps 05–10).** The discovery request goes out, the agent makes source-tool calls, and the discovery response comes back with one candidate URL. The provider session is deleted.
-3. **First read (steps 11–13).** Lookout's reader sees $189 + $18 shipping = $207, which fails the cap. `get_matches` shows the match as ineligible.
-4. **The change (steps 14–15).** A scheduled read sees shipping drop to $5, for $194. One `constraint_met` event is emitted.
+3. **First read (steps 11–13).** Lookout's reader sees item 18900 + shipping 1800 cents. `get_matches` returns PR 02 vector 001's evaluation: $207.00 `item+shipping` fails the cap (`exceeds_cap`). The 7.25% estimated tax is in the delivered total ($222.01) but outside this basis.
+4. **The change (steps 14–15).** A scheduled read sees shipping drop to 500 cents. One `constraint_met` event carries PR 02 vector 003's evaluation: $194.00 meets the cap.
 5. **Delivery (steps 16–18).** The assistant reads the event through `get_events`. The webhook body carries the same `event_id`.
 6. **Wrap-up (steps 19–24).** `report_feedback`, `list_targets`, `stop_tracking`.
 
@@ -74,12 +82,12 @@ Money and price breakdowns belong to PR 02, in `contracts/schemas/pricing.schema
 uv run scripts/validate_contracts.py
 ```
 
-The script checks every schema against the draft 2020-12 metaschema and resolves every `$ref`. It validates every example step and confirms that every schema is exercised by the example. It also checks cross-field rules and confirms that negative cases are rejected, for example a discovery candidate with a `price` field.
+The script checks every schema against the draft 2020-12 metaschema and resolves every `$ref`. It validates every example step and confirms that every schema is exercised by the example. It also checks cross-field rules. Finally it confirms that negative cases are rejected at the expected field, for example a discovery candidate with a `price` field, or a money value written as a decimal string instead of cents.
 
-Until PR 02 lands, pass a stand-in pricing schema kept outside `contracts/schemas/`. It is used only where no committed file has the same name:
+Until PR 02 is merged into the same branch, copy its `pricing.schema.json` into a directory outside `contracts/schemas/` and pass that directory. Extra schemas never override a committed file of the same name:
 
 ```sh
-uv run scripts/validate_contracts.py --extra-schemas path/to/pricing-stub/
+uv run scripts/validate_contracts.py --extra-schemas path/to/pr02-pricing/
 ```
 
 To check a single payload with a generic validator, point a wrapper schema containing `{"$ref": "<file>.schema.json#/$defs/<Name>"}` at the schemas directory and run `uvx check-jsonschema --schemafile wrapper.json payload.json`.
@@ -91,8 +99,8 @@ To check a single payload with a generic validator, point a wrapper schema conta
 | `common.schema.json` | IDs, timestamps, cursors, ship-to, condition, evidence | shared |
 | `target.schema.json` | Spec, constraints, `ship_to`, `cap_basis`, revision, lifecycle, discovery state | 07, 08, 19 |
 | `track_target` / `update_target` / `list_targets` / `stop_tracking` | Target lifecycle tools | 08 (text specs: 19) |
-| `offer.schema.json` | Offer, seller, observation and read outcomes | 11, 12, 13 |
-| `match.schema.json` | Match, eligibility checks, freshness | 14, 22 |
+| `offer.schema.json` | Offer, seller, observation (embeds PR 02 `OfferObservation`) | 11, 12, 13 |
+| `match.schema.json` | Match (embeds PR 02 `OfferEvaluation`), freshness | 14, 22 |
 | `get_matches.schema.json` | Matches tool | 14 |
 | `event.schema.json` | Five event types, stable IDs | 15, 24 |
 | `get_events.schema.json` | Event log tool, cursor | 15 |
@@ -100,4 +108,4 @@ To check a single payload with a generic validator, point a wrapper schema conta
 | `discovery_provider.schema.json` | DiscoveryProvider request and response, budget, agent output contract | 18, 20 (lessons: Reflexion phase) |
 | `notification_channel.schema.json` | Channels and delivery payload | 25 |
 | `report_feedback.schema.json` | Feedback tool | 26 |
-| `pricing.schema.json` | Delivered price, components, cap basis | 02, 23 |
+| `pricing.schema.json` | Money in cents, delivered price, cap evaluation, offer evaluation, shared enums | 02, 23 |

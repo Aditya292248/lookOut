@@ -30,19 +30,21 @@
     },
     "constraints": {
       "max_price": {
-        "amount": "200.00",
+        "amount_cents": 20000,
         "currency": "USD"
       },
       "cap_basis": "item+shipping",
-      "conditions": [
+      "accepted_conditions": [
         "new",
+        "open_box",
         "refurbished",
         "used"
-      ]
+      ],
+      "bundles": "accept"
     },
     "ship_to": {
       "country": "US",
-      "postal_code": "10001"
+      "postal_code": "60601"
     },
     "notify_channel_ids": [
       "ch_01JDXM5WEBHOOK1"

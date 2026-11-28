@@ -33,7 +33,8 @@
         "url": { "$ref": "common.schema.json#/$defs/HttpsUrl" },
         "seller": { "$ref": "#/$defs/Seller" },
         "identity": { "$ref": "common.schema.json#/$defs/ProductIdentity" },
-        "condition": { "$ref": "common.schema.json#/$defs/Condition" },
+        "condition": { "$ref": "pricing.schema.json#/$defs/Condition" },
+        "used_grade": { "$ref": "pricing.schema.json#/$defs/UsedGrade" },
         "condition_detail": { "type": "string", "maxLength": 200 },
         "status": {
           "description": "`removed` only after a confirmed removal; a failed read leaves the status unchanged.",
@@ -46,11 +47,11 @@
           "oneOf": [{ "$ref": "#/$defs/Observation" }, { "type": "null" }]
         },
         "last_attempt_at": { "$ref": "common.schema.json#/$defs/Timestamp" },
-        "last_attempt_outcome": { "$ref": "common.schema.json#/$defs/ObservationOutcome" }
+        "last_attempt_outcome": { "$ref": "pricing.schema.json#/$defs/ReadOutcome" }
       }
     },
     "Observation": {
-      "description": "One read of one offer for one ship-to destination. Only an `ok` outcome carries price and availability.",
+      "description": "One read of one offer for one ship-to destination, shaped like pricing.schema.json#/$defs/SequenceRead. Only an `ok` outcome carries `offer` (what the listing showed: currency, identity, condition, availability and listed price components in minor units). The delivered price, including any estimated tax, is derived from it by the pricing rules and appears on matches and events, not here.",
       "type": "object",
       "additionalProperties": false,
       "required": ["observation_id", "offer_id", "observed_at", "ship_to", "outcome", "evidence"],
@@ -58,20 +59,19 @@
         "observation_id": { "$ref": "common.schema.json#/$defs/ObservationId" },
         "offer_id": { "$ref": "common.schema.json#/$defs/OfferId" },
         "observed_at": { "$ref": "common.schema.json#/$defs/Timestamp" },
-        "ship_to": { "$ref": "common.schema.json#/$defs/ShipTo" },
-        "outcome": { "$ref": "common.schema.json#/$defs/ObservationOutcome" },
-        "price": { "$ref": "pricing.schema.json#/$defs/DeliveredPrice" },
-        "availability": { "$ref": "common.schema.json#/$defs/Availability" },
+        "ship_to": { "$ref": "pricing.schema.json#/$defs/ShipTo" },
+        "outcome": { "$ref": "pricing.schema.json#/$defs/ReadOutcome" },
+        "offer": { "$ref": "pricing.schema.json#/$defs/OfferObservation" },
         "evidence": { "$ref": "common.schema.json#/$defs/Evidence" },
         "failure_detail": { "type": "string", "maxLength": 500 }
       },
       "if": { "properties": { "outcome": { "const": "ok" } } },
       "then": {
-        "required": ["price", "availability"],
-        "not": { "required": ["failure_detail"] }
+        "required": ["offer"],
+        "properties": { "failure_detail": false }
       },
       "else": {
-        "not": { "anyOf": [{ "required": ["price"] }, { "required": ["availability"] }] }
+        "properties": { "offer": false }
       }
     }
   }

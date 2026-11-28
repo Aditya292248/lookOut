@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Lookout common definitions",
-  "description": "Identifiers, timestamps, cursors and small shared shapes used by every other Lookout contract. Money and price breakdowns live in pricing.schema.json (PR 02).",
+  "description": "Identifiers, timestamps, cursors and small shared shapes used by every other Lookout contract. Money, price breakdowns, ShipTo, Condition, UsedGrade, Availability and ReadOutcome are canonical in pricing.schema.json (PR 02) and are not redefined here.",
   "$defs": {
     "TargetId": {
       "type": "string",
@@ -86,29 +86,6 @@
       "pattern": "^https://",
       "maxLength": 2048
     },
-    "ShipTo": {
-      "description": "Destination used for shipping and tax. v1 supports US ZIP codes only.",
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["country", "postal_code"],
-      "properties": {
-        "country": { "const": "US" },
-        "postal_code": { "type": "string", "pattern": "^[0-9]{5}$" }
-      }
-    },
-    "Condition": {
-      "type": "string",
-      "enum": ["new", "open_box", "refurbished", "used"]
-    },
-    "Availability": {
-      "type": "string",
-      "enum": ["in_stock", "out_of_stock", "preorder", "unknown"]
-    },
-    "ObservationOutcome": {
-      "description": "Result of one read. Only `ok` carries price and availability; `blocked`, `login_required`, `missing_price` and `error` never become stock or removal events (decision 7). `removed` means confirmed removal.",
-      "type": "string",
-      "enum": ["ok", "blocked", "login_required", "missing_price", "removed", "error"]
-    },
     "ProductIdentity": {
       "description": "Identity attributes of a product as stated by a listing or a discovery agent. All optional; at least one should be present.",
       "type": "object",
@@ -121,7 +98,7 @@
         "variant": { "type": "string", "minLength": 1, "maxLength": 100 },
         "gtin": { "type": "string", "pattern": "^[0-9]{8,14}$" },
         "mpn": { "type": "string", "minLength": 1, "maxLength": 64 },
-        "condition": { "$ref": "#/$defs/Condition" }
+        "condition": { "$ref": "pricing.schema.json#/$defs/Condition" }
       }
     },
     "Evidence": {

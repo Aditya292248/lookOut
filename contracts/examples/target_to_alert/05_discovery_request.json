@@ -30,15 +30,11 @@
         "source": "user"
       }
     ],
-    "conditions": [
+    "accepted_conditions": [
       "new",
+      "open_box",
       "refurbished",
       "used"
-    ],
-    "exclude_terms": [
-      "ear pads",
-      "case only",
-      "replacement"
     ],
     "known_urls": []
   },

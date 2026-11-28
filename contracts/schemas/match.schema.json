@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Lookout match",
-  "description": "One offer evaluated against one target revision: identity confidence, every hard constraint, delivered price and freshness. Returned by get_matches (PR 14), grouped across sites in PR 22.",
+  "description": "One offer evaluated against one target revision. The evaluation (identity, condition, delivered price, cap check, eligibility and reason codes) is pricing.schema.json#/$defs/OfferEvaluation, computed by the rules in docs/pricing.md. Returned by get_matches (PR 14), grouped across sites in PR 22.",
   "$defs": {
     "Match": {
       "type": "object",
@@ -12,9 +12,7 @@
         "target_revision",
         "offer",
         "identity_confidence",
-        "delivered_price",
-        "cap_evaluation",
-        "eligibility",
+        "evaluation",
         "freshness",
         "found_by"
       ],
@@ -24,15 +22,10 @@
         "target_revision": { "$ref": "common.schema.json#/$defs/Revision" },
         "offer": { "$ref": "#/$defs/OfferSummary" },
         "identity_confidence": { "type": "number", "minimum": 0, "maximum": 1 },
-        "delivered_price": {
-          "description": "From the last successful observation. Null if the offer has never been read successfully.",
-          "oneOf": [{ "$ref": "pricing.schema.json#/$defs/DeliveredPrice" }, { "type": "null" }]
+        "evaluation": {
+          "description": "From the last successful observation. Null if the offer has never been read successfully. Its cap_evaluation is null when the target has no max_price.",
+          "oneOf": [{ "$ref": "pricing.schema.json#/$defs/OfferEvaluation" }, { "type": "null" }]
         },
-        "cap_evaluation": {
-          "description": "Null when the target has no max_price.",
-          "oneOf": [{ "$ref": "pricing.schema.json#/$defs/CapEvaluation" }, { "type": "null" }]
-        },
-        "eligibility": { "$ref": "#/$defs/Eligibility" },
         "freshness": { "$ref": "#/$defs/Freshness" },
         "found_by": {
           "type": "object",
@@ -58,34 +51,9 @@
         "url": { "$ref": "common.schema.json#/$defs/HttpsUrl" },
         "title": { "type": "string", "minLength": 1, "maxLength": 300 },
         "seller_name": { "type": "string", "minLength": 1, "maxLength": 200 },
-        "condition": { "$ref": "common.schema.json#/$defs/Condition" },
-        "availability": { "$ref": "common.schema.json#/$defs/Availability" }
-      }
-    },
-    "Eligibility": {
-      "description": "`eligible` only if every check passes. Any `unknown` check makes the whole match `unknown`, which never qualifies (fail closed, decision 7).",
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["status", "checks"],
-      "properties": {
-        "status": { "type": "string", "enum": ["eligible", "ineligible", "unknown"] },
-        "checks": {
-          "type": "array",
-          "minItems": 1,
-          "items": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": ["constraint", "result"],
-            "properties": {
-              "constraint": {
-                "type": "string",
-                "enum": ["identity", "condition", "price_cap", "availability", "exclude_terms"]
-              },
-              "result": { "type": "string", "enum": ["pass", "fail", "unknown"] },
-              "detail": { "type": "string", "maxLength": 500 }
-            }
-          }
-        }
+        "condition": { "$ref": "pricing.schema.json#/$defs/Condition" },
+        "used_grade": { "$ref": "pricing.schema.json#/$defs/UsedGrade" },
+        "availability": { "$ref": "pricing.schema.json#/$defs/Availability" }
       }
     },
     "Freshness": {
@@ -98,7 +66,7 @@
           "oneOf": [{ "$ref": "common.schema.json#/$defs/Timestamp" }, { "type": "null" }]
         },
         "last_attempt_at": { "$ref": "common.schema.json#/$defs/Timestamp" },
-        "last_attempt_outcome": { "$ref": "common.schema.json#/$defs/ObservationOutcome" },
+        "last_attempt_outcome": { "$ref": "pricing.schema.json#/$defs/ReadOutcome" },
         "stale": { "type": "boolean" }
       }
     }

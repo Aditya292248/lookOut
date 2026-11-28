@@ -13,64 +13,147 @@
         "title": "Sony WH-1000XM5 Wireless Noise Canceling Headphones - Black (Used)",
         "seller_name": "audio_resale_nyc",
         "condition": "used",
+        "used_grade": "good",
         "availability": "in_stock"
       },
       "observation_id": "obs_01JDXM5OBS0002",
       "occurred_at": "2026-12-04T09:30:06Z",
-      "summary": "Sony WH-1000XM5 (used) on marketplace.example is now $194.00 item+shipping, under your $200.00 cap. Shipping dropped from $18.00 to $5.00; tax is not included.",
+      "summary": "Sony WH-1000XM5 (used, good) on marketplace.example is now $194.00 item+shipping, within your $200.00 cap. Shipping dropped from $18.00 to $5.00. Estimated total with tax: $208.07.",
       "data": {
-        "delivered_price": {
-          "currency": "USD",
-          "item": {
-            "amount": "189.00",
-            "provenance": "observed"
+        "evaluation": {
+          "identity": {
+            "result": "match",
+            "match_basis": "identifier",
+            "packaging": "single",
+            "reasons": []
           },
-          "shipping": {
-            "amount": "5.00",
-            "provenance": "observed"
+          "condition": {
+            "result": "accepted",
+            "reasons": []
           },
-          "tax": {
-            "amount": null,
-            "provenance": "unknown"
+          "delivered_price": {
+            "ship_to": {
+              "country": "US",
+              "postal_code": "60601"
+            },
+            "components": [
+              {
+                "kind": "item",
+                "amount": {
+                  "amount_cents": 18900,
+                  "currency": "USD"
+                },
+                "provenance": "observed",
+                "evidence_ref": "obs_01JDXM5OBS0002#item"
+              },
+              {
+                "kind": "shipping",
+                "amount": {
+                  "amount_cents": 500,
+                  "currency": "USD"
+                },
+                "provenance": "observed",
+                "evidence_ref": "obs_01JDXM5OBS0002#shipping"
+              },
+              {
+                "kind": "tax",
+                "amount": {
+                  "amount_cents": 1407,
+                  "currency": "USD"
+                },
+                "provenance": "estimated",
+                "evidence_ref": null,
+                "upper_bound": {
+                  "amount_cents": 1407,
+                  "currency": "USD"
+                },
+                "estimate": {
+                  "rate": "0.0725",
+                  "upper_rate": "0.0725",
+                  "taxable_base": {
+                    "amount_cents": 19400,
+                    "currency": "USD"
+                  },
+                  "shipping_taxable": true,
+                  "fees_taxable": false,
+                  "source": "fixture:flat-7.25pct-exact"
+                }
+              }
+            ],
+            "total": {
+              "amount_cents": 20807,
+              "currency": "USD"
+            },
+            "total_upper_bound": {
+              "amount_cents": 20807,
+              "currency": "USD"
+            },
+            "complete": true,
+            "missing": []
           },
-          "fees": {
-            "amount": "0.00",
-            "provenance": "observed"
+          "cap_evaluation": {
+            "cap": {
+              "amount_cents": 20000,
+              "currency": "USD"
+            },
+            "cap_basis": "item+shipping",
+            "included": [
+              "item",
+              "shipping",
+              "fee"
+            ],
+            "known_amount": {
+              "amount_cents": 19400,
+              "currency": "USD"
+            },
+            "amount": {
+              "amount_cents": 19400,
+              "currency": "USD"
+            },
+            "amount_upper_bound": {
+              "amount_cents": 19400,
+              "currency": "USD"
+            },
+            "result": "meets",
+            "reasons": [],
+            "uses_estimate": false
           },
-          "total": {
-            "amount": null,
-            "provenance": "unknown"
-          }
-        },
-        "cap_evaluation": {
-          "cap": {
-            "amount": "200.00",
-            "currency": "USD"
-          },
-          "cap_basis": "item+shipping",
-          "basis_total": {
-            "amount": "194.00",
-            "provenance": "observed"
-          },
-          "result": "meets",
-          "unknown_components": []
+          "eligible": true,
+          "reasons": []
         },
         "previous_cap_evaluation": {
           "cap": {
-            "amount": "200.00",
+            "amount_cents": 20000,
             "currency": "USD"
           },
           "cap_basis": "item+shipping",
-          "basis_total": {
-            "amount": "207.00",
-            "provenance": "observed"
+          "included": [
+            "item",
+            "shipping",
+            "fee"
+          ],
+          "known_amount": {
+            "amount_cents": 20700,
+            "currency": "USD"
+          },
+          "amount": {
+            "amount_cents": 20700,
+            "currency": "USD"
+          },
+          "amount_upper_bound": {
+            "amount_cents": 20700,
+            "currency": "USD"
           },
           "result": "fails",
-          "unknown_components": []
+          "reasons": [
+            "exceeds_cap"
+          ],
+          "uses_estimate": false
         },
         "trigger": "price_change",
         "changed_components": [
-          "shipping"
+          "shipping",
+          "tax"
         ]
       }
     }

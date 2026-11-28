@@ -4,33 +4,38 @@
   "observed_at": "2026-12-04T09:30:05Z",
   "ship_to": {
     "country": "US",
-    "postal_code": "10001"
+    "postal_code": "60601"
   },
   "outcome": "ok",
-  "price": {
+  "offer": {
     "currency": "USD",
-    "item": {
-      "amount": "189.00",
-      "provenance": "observed"
+    "identity": {
+      "role": "product",
+      "title": "Sony WH-1000XM5 Wireless Noise Canceling Headphones",
+      "quantity": 1,
+      "model_number": "WH-1000XM5",
+      "attributes": {
+        "brand": "Sony",
+        "model": "WH-1000XM5"
+      }
     },
-    "shipping": {
-      "amount": "5.00",
-      "provenance": "observed"
-    },
-    "tax": {
-      "amount": null,
-      "provenance": "unknown"
-    },
-    "fees": {
-      "amount": "0.00",
-      "provenance": "observed"
-    },
-    "total": {
-      "amount": null,
-      "provenance": "unknown"
-    }
+    "condition": "used",
+    "used_grade": "good",
+    "availability": "in_stock",
+    "ships_to_destination": true,
+    "components": [
+      {
+        "kind": "item",
+        "amount_minor": 18900,
+        "evidence_ref": "obs_01JDXM5OBS0002#item"
+      },
+      {
+        "kind": "shipping",
+        "amount_minor": 500,
+        "evidence_ref": "obs_01JDXM5OBS0002#shipping"
+      }
+    ]
   },
-  "availability": "in_stock",
   "evidence": {
     "url": "https://marketplace.example/listing/88231",
     "observed_at": "2026-12-04T09:30:05Z",
@@ -38,7 +43,7 @@
     "snapshot_id": "snp_01JDXM5SNP0002",
     "excerpts": [
       "\"offers\": {\"@type\": \"Offer\", \"price\": \"189.00\", \"priceCurrency\": \"USD\", \"availability\": \"https://schema.org/InStock\"}",
-      "\"shippingDetails\": {\"shippingDestination\": {\"addressCountry\": \"US\", \"postalCode\": \"10001\"}, \"shippingRate\": {\"value\": \"5.00\", \"currency\": \"USD\"}}"
+      "\"shippingDetails\": {\"shippingDestination\": {\"addressCountry\": \"US\", \"postalCode\": \"60601\"}, \"shippingRate\": {\"value\": \"5.00\", \"currency\": \"USD\"}}"
     ]
   }
 }
