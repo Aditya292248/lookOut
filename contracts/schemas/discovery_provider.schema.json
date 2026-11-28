@@ -72,6 +72,16 @@
       "properties": {
         "query": { "type": "string", "minLength": 1, "maxLength": 300 },
         "category": { "type": "string", "pattern": "^[a-z0-9_]{1,64}$" },
+        "model_numbers": {
+          "type": "array",
+          "maxItems": 20,
+          "items": { "$ref": "target.schema.json#/$defs/ModelNumber" }
+        },
+        "gtins": {
+          "type": "array",
+          "maxItems": 20,
+          "items": { "$ref": "target.schema.json#/$defs/Gtin" }
+        },
         "attributes": {
           "type": "array",
           "maxItems": 50,

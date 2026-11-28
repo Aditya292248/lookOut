@@ -68,12 +68,78 @@
           "items": { "$ref": "common.schema.json#/$defs/HttpsUrl" }
         },
         "category": { "type": "string", "pattern": "^[a-z0-9_]{1,64}$" },
+        "model_numbers": {
+          "description": "Every accepted model number or MPN, including accepted color or region variants. Becomes TargetIdentity.model_numbers in pricing.schema.json.",
+          "type": "array",
+          "maxItems": 20,
+          "uniqueItems": true,
+          "default": [],
+          "items": { "$ref": "#/$defs/ModelNumber" }
+        },
+        "gtins": {
+          "description": "Accepted GTINs. May be incomplete. Becomes TargetIdentity.gtins.",
+          "type": "array",
+          "maxItems": 20,
+          "uniqueItems": true,
+          "default": [],
+          "items": { "$ref": "#/$defs/Gtin" }
+        },
         "attributes": {
+          "description": "Other required attributes, e.g. brand. Becomes TargetIdentity.attributes.",
           "type": "array",
           "maxItems": 50,
           "items": { "$ref": "#/$defs/Attribute" }
         }
       }
+    },
+    "ModelNumberValue": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "GtinValue": { "type": "string", "pattern": "^[0-9]{8,14}$" },
+    "Source": {
+      "description": "`user` values were supplied by the caller and override `inferred` ones.",
+      "type": "string",
+      "enum": ["user", "inferred"]
+    },
+    "Confidence": {
+      "description": "Set on inferred values.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "ModelNumber": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "source"],
+      "properties": {
+        "value": { "$ref": "#/$defs/ModelNumberValue" },
+        "source": { "$ref": "#/$defs/Source" },
+        "confidence": { "$ref": "#/$defs/Confidence" }
+      }
+    },
+    "Gtin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "source"],
+      "properties": {
+        "value": { "$ref": "#/$defs/GtinValue" },
+        "source": { "$ref": "#/$defs/Source" },
+        "confidence": { "$ref": "#/$defs/Confidence" }
+      }
+    },
+    "ModelNumbersInput": {
+      "description": "User-supplied model numbers, recorded with source `user`.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/ModelNumberValue" }
+    },
+    "GtinsInput": {
+      "description": "User-supplied GTINs, recorded with source `user`.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/GtinValue" }
     },
     "AttributeName": {
       "type": "string",
@@ -86,13 +152,8 @@
       "properties": {
         "name": { "$ref": "#/$defs/AttributeName" },
         "value": { "type": "string", "minLength": 1, "maxLength": 200 },
-        "source": { "type": "string", "enum": ["user", "inferred"] },
-        "confidence": {
-          "description": "Set on inferred attributes.",
-          "type": "number",
-          "minimum": 0,
-          "maximum": 1
-        }
+        "source": { "$ref": "#/$defs/Source" },
+        "confidence": { "$ref": "#/$defs/Confidence" }
       }
     },
     "AttributeInput": {

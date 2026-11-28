@@ -17,13 +17,13 @@
       "step": 3,
       "file": "03_update_target.input.json",
       "schema": "update_target.schema.json#/$defs/Input",
-      "description": "Assistant asks the user and answers the clarification with a user-supplied attribute."
+      "description": "Assistant asks the user and answers the clarification with a user-supplied model number."
     },
     {
       "step": 4,
       "file": "04_update_target.output.json",
       "schema": "update_target.schema.json#/$defs/Output",
-      "description": "Revision 2 is active; the discovery run row is persisted and queued before any provider session exists."
+      "description": "Revision 2 is active. The user-supplied model number is recorded with source user, next to an inferred GTIN (012345678905 is a placeholder, not a real product code). The discovery run row is persisted and queued before any provider session exists."
     },
     {
       "step": 5,

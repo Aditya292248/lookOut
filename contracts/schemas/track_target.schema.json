@@ -22,6 +22,8 @@
               "uniqueItems": true,
               "items": { "$ref": "common.schema.json#/$defs/HttpsUrl" }
             },
+            "model_numbers": { "$ref": "target.schema.json#/$defs/ModelNumbersInput" },
+            "gtins": { "$ref": "target.schema.json#/$defs/GtinsInput" },
             "attributes": {
               "type": "array",
               "maxItems": 50,

@@ -8,17 +8,25 @@
         "description": "Sony WH-1000X noise-cancelling headphones. Used is fine.",
         "urls": [],
         "category": "headphones",
+        "model_numbers": [
+          {
+            "value": "WH-1000XM5",
+            "source": "user"
+          }
+        ],
+        "gtins": [
+          {
+            "value": "012345678905",
+            "source": "inferred",
+            "confidence": 0.8
+          }
+        ],
         "attributes": [
           {
             "name": "brand",
             "value": "Sony",
             "source": "inferred",
             "confidence": 0.99
-          },
-          {
-            "name": "model_number",
-            "value": "WH-1000XM5",
-            "source": "user"
           }
         ]
       },

@@ -63,7 +63,22 @@ Channels (`webhook`, `email`, `ntfy`, `telegram`) are registered and verified pe
 | `DeliveredPrice`, `CapEvaluation` | new_match, price_drop and restock event data, `previous_cap_evaluation` |
 | `ComponentKind` | event `changed_components` |
 
-The target's constraint names (`max_price`, `cap_basis`, `accepted_conditions`, `min_used_grade`, `bundles`, plus `ship_to`) follow PR 02's `EvaluationTarget`. Its `identity` (model numbers, GTINs, required attributes) is derived from the target spec by normalization (PR 19).
+The target's constraint names (`max_price`, `cap_basis`, `accepted_conditions`, `min_used_grade`, `bundles`, plus `ship_to`) follow PR 02's `EvaluationTarget`.
+
+### Target spec to `TargetIdentity`
+
+PR 02 checks product identity against `TargetIdentity`. A target revision projects onto it directly:
+
+| `TargetIdentity` | From the target |
+|---|---|
+| `model_numbers` | `spec.model_numbers[].value` (drop `source` and `confidence`) |
+| `gtins` | `spec.gtins[].value` (drop `source` and `confidence`) |
+| `attributes` | `spec.attributes` as a map of `name` to `value` |
+| `bundles` | `constraints.bundles` |
+
+Each spec value records `source: user` or `source: inferred`, so an assistant can correct an inferred model number before discovery spends money. Values a caller supplies through `track_target` or `update_target` are recorded as `user` and override inferred ones.
+
+Callers need not normalize model numbers. PR 02 compares them after its own normalization, so `WH1000XM5` and `WH-1000XM5` are the same model.
 
 ## Worked example
 

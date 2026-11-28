@@ -114,6 +114,8 @@ def main():
          mutate("08_source_tools.open_listing.input.json", lambda p: p.update(action="click"))),
         ("track_target without idempotency_key", "track_target.schema.json#/$defs/Input",
          mutate("01_track_target.input.json", lambda p: p.pop("idempotency_key"))),
+        ("GTIN with letters", "track_target.schema.json#/$defs/Input",
+         mutate("01_track_target.input.json", lambda p: p["spec"].update(gtins=["01234567890A"]))),
         ("blocked observation carrying listing data", "offer.schema.json#/$defs/Observation",
          mutate("11_observation_189_plus_18.json", lambda p: p.update(outcome="blocked"))),
     ]

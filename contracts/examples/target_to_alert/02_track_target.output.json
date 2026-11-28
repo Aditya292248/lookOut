@@ -7,6 +7,8 @@
       "description": "Sony WH-1000X noise-cancelling headphones. Used is fine.",
       "urls": [],
       "category": "headphones",
+      "model_numbers": [],
+      "gtins": [],
       "attributes": [
         {
           "name": "brand",
@@ -39,7 +41,7 @@
     ],
     "clarifications": [
       {
-        "attribute": "model_number",
+        "attribute": "model_numbers",
         "question": "Which generation do you want: WH-1000XM4 or WH-1000XM5?",
         "options": [
           "WH-1000XM4",

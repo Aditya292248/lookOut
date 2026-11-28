@@ -2,11 +2,8 @@
   "target_id": "tgt_01JDXM5TGT0001",
   "expected_revision": 1,
   "changes": {
-    "attributes": [
-      {
-        "name": "model_number",
-        "value": "WH-1000XM5"
-      }
+    "model_numbers": [
+      "WH-1000XM5"
     ]
   }
 }
