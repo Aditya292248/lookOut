@@ -17,6 +17,19 @@ Lookout works with the OpenAI Agents API (beta). You bring your own API key. A l
 
 v1 targets US retailers, USD, US shipping addresses and US sales tax.
 
+## Development
+
+The repository holds a skeleton of the services: the MCP server (`lookout-mcp`), the worker (`lookout-worker`) and database migrations (`lookout-migrate`), with Postgres row-level security keyed by tenant from the first migration. No MCP tools exist yet.
+
+```sh
+uv sync
+docker compose up -d postgres
+uv run pytest
+docker compose up --build   # postgres, migrations, MCP server on :8000, worker
+```
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the full set of checks CI runs, configuration, and the row-level security pattern every table follows.
+
 ## License
 
 [Apache-2.0](LICENSE)
