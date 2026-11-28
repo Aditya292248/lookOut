@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from uuid import UUID
 
 import pytest
-from sqlalchemy import text
+from sqlalchemy import make_url, text
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine
 
@@ -18,7 +18,7 @@ from lookout.db.engine import UnsafeDatabaseRoleError, assert_rls_enforced, crea
 from lookout.db.rls import tenant_rls_statements
 from lookout.db.tenancy import create_tenant, set_tenant, tenant_transaction
 from lookout.ids import new_id
-from tests.conftest import APP_ROLE, PgDatabase
+from tests.conftest import APP_ROLE, OWNER_ROLE, PgDatabase
 
 pytestmark = pytest.mark.postgres
 
@@ -172,3 +172,34 @@ async def test_only_the_app_role_passes_the_startup_check(
             await assert_rls_enforced(admin)
     finally:
         await admin.dispose()
+
+
+@pytest.mark.parametrize(
+    ("granted", "message"),
+    [("owner role", "owns tables"), ("BYPASSRLS role", "bypasses")],
+)
+async def test_startup_check_follows_role_membership(
+    admin_engine: AsyncEngine, database: PgDatabase, granted: str, message: str
+) -> None:
+    """A plain role that is a member of the owner (or of a BYPASSRLS role) can act
+    with that role's privileges, so it must fail the check too."""
+    suffix = new_id().hex[:16]
+    member, bypasser = f"lookout_test_member_{suffix}", f"lookout_test_bypass_{suffix}"
+    statements = [f"CREATE ROLE {member} LOGIN PASSWORD '{member}' NOSUPERUSER NOBYPASSRLS"]
+    if granted == "owner role":
+        statements.append(f"GRANT {OWNER_ROLE} TO {member}")
+    else:
+        statements += [f"CREATE ROLE {bypasser} NOLOGIN BYPASSRLS", f"GRANT {bypasser} TO {member}"]
+    url = make_url(database.app_url).set(username=member, password=member)
+    engine = create_engine(url.render_as_string(hide_password=False))
+    try:
+        async with admin_engine.connect() as conn:
+            for statement in statements:
+                await conn.execute(text(statement))
+        with pytest.raises(UnsafeDatabaseRoleError, match=message):
+            await assert_rls_enforced(engine)
+    finally:
+        await engine.dispose()
+        async with admin_engine.connect() as conn:
+            await conn.execute(text(f"DROP ROLE IF EXISTS {member}"))
+            await conn.execute(text(f"DROP ROLE IF EXISTS {bypasser}"))

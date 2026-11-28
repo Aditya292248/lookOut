@@ -27,7 +27,8 @@ def _run(connection: Connection) -> None:
 
 
 async def _run_async(url: str) -> None:
-    engine = create_engine(url, poolclass=pool.NullPool)
+    # No statement timeout: a migration may legitimately run for a long time.
+    engine = create_engine(url, poolclass=pool.NullPool, command_timeout=None)
     try:
         async with engine.connect() as connection:
             await connection.run_sync(_run)

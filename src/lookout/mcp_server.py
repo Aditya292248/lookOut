@@ -77,7 +77,11 @@ def build_app(settings: Settings) -> Starlette:
     @asynccontextmanager
     async def lifespan(_: Starlette) -> AsyncGenerator[None]:
         nonlocal engine
-        engine = create_engine(database_url)
+        engine = create_engine(
+            database_url,
+            connect_timeout=settings.db_connect_timeout_seconds,
+            command_timeout=settings.db_command_timeout_seconds,
+        )
         try:
             await assert_rls_enforced(engine)
             # A mounted app's own lifespan never runs, so start the MCP session
@@ -121,6 +125,9 @@ async def serve(
         host=settings.mcp_host,
         port=settings.mcp_port,
         lifespan="on",
+        # Without a limit uvicorn waits forever for long-lived MCP streams
+        # (subscriptions/listen), so a stop would end in SIGKILL.
+        timeout_graceful_shutdown=settings.mcp_shutdown_timeout_seconds,
         log_config=None,
         log_level=settings.log_level.lower(),
     )

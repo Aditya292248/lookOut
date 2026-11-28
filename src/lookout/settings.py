@@ -33,7 +33,14 @@ class Settings(BaseSettings):
     """Host header values the MCP endpoint accepts when bound to a non-loopback address,
     e.g. `["lookout.example.com"]`. Empty disables the check (put a proxy in front)."""
 
+    mcp_shutdown_timeout_seconds: int = Field(default=5, ge=0)
+    """How long a stopping server waits for open MCP streams before closing them. Keep
+    it under the supervisor's kill timeout (10 s for `docker stop`)."""
+
     worker_poll_seconds: float = Field(default=30.0, gt=0)
+
+    db_connect_timeout_seconds: float = Field(default=5.0, gt=0)
+    db_command_timeout_seconds: float = Field(default=30.0, gt=0)
 
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
 

@@ -60,12 +60,14 @@ DATABASE_URL=postgresql://lookout_app:lookout_app@localhost:5432/lookout uv run 
 
 | Variable | Used by | Meaning |
 |---|---|---|
-| `DATABASE_URL` | mcp, worker | Application role connection (`postgresql://…`). |
+| `DATABASE_URL` | mcp, worker | Application role connection (`postgresql://…`). A libpq `sslmode` parameter is passed to asyncpg as `ssl`. |
 | `MIGRATIONS_DATABASE_URL` | migrate | Schema owner connection. |
 | `LOOKOUT_DB_APP_ROLE` | migrate | Role that migrations grant table access to (default `lookout_app`). |
 | `LOOKOUT_MCP_HOST`, `LOOKOUT_MCP_PORT` | mcp | Bind address (default `127.0.0.1:8000`; the image uses `0.0.0.0`). |
 | `LOOKOUT_MCP_ALLOWED_HOSTS` | mcp | JSON list of accepted `Host` headers when not bound to loopback. |
+| `LOOKOUT_MCP_SHUTDOWN_TIMEOUT_SECONDS` | mcp | How long a stop waits for open MCP streams before closing them (default 5). |
 | `LOOKOUT_WORKER_POLL_SECONDS` | worker | Loop interval (default 30). |
+| `LOOKOUT_DB_CONNECT_TIMEOUT_SECONDS`, `LOOKOUT_DB_COMMAND_TIMEOUT_SECONDS` | mcp, worker | Database connect and statement limits (defaults 5 and 30). Migrations have no statement limit. |
 | `LOOKOUT_LOG_LEVEL` | all | `DEBUG`, `INFO` (default), `WARNING`, `ERROR`. |
 | `OTEL_TRACES_EXPORTER` | mcp, worker | `none` (default), `console` or `otlp`. |
 | `OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_SERVICE_NAME` | mcp, worker | Standard OpenTelemetry settings. |
@@ -87,7 +89,7 @@ Primary keys are UUIDv7 from `lookout.ids.new_id()` (the `uuid-utils` package, r
 | owner (`lookout_owner`) | `lookout-migrate` | Own the schema, run DDL. |
 | application (`lookout_app`) | `lookout-mcp`, `lookout-worker` | Read and write tenant rows granted by migrations. Not a superuser, no `BYPASSRLS`, owns no tables. |
 
-Postgres skips row-level security for superusers and `BYPASSRLS` roles, and a table owner could turn off `FORCE`. Both entry points therefore check their role at startup (`lookout.db.engine.assert_rls_enforced`) and refuse to run as anything but a constrained role. Compose creates both roles in `deploy/postgres/initdb/`.
+Postgres skips row-level security for superusers and `BYPASSRLS` roles, and a table owner could turn off `FORCE`. Both entry points therefore check their role at startup (`lookout.db.engine.assert_rls_enforced`) and refuse to run as anything but a constrained role. The check also follows role membership, so a role granted the owner role (or a `BYPASSRLS` role) is refused too. Compose creates both roles in `deploy/postgres/initdb/`.
 
 ### The RLS pattern every table follows
 
