@@ -1,0 +1,95 @@
+{
+  "id": "012-non-usd-offer",
+  "title": "A CAD-priced offer is ineligible and is not converted",
+  "notes": "Identity and condition are still evaluated and reported. There is no USD delivered price.",
+  "spec_sections": [
+    "5"
+  ],
+  "kind": "evaluation",
+  "input": {
+    "target": {
+      "identity": {
+        "model_numbers": [
+          "WH-1000XM5"
+        ],
+        "gtins": [
+          "00012345678905"
+        ],
+        "attributes": {
+          "brand": "Sony",
+          "model": "WH-1000XM5"
+        },
+        "bundles": "accept"
+      },
+      "accepted_conditions": [
+        "new",
+        "open_box",
+        "refurbished",
+        "used"
+      ],
+      "max_price": {
+        "amount_cents": 20000,
+        "currency": "USD"
+      },
+      "cap_basis": "item+shipping",
+      "ship_to": {
+        "country": "US",
+        "postal_code": "60601"
+      }
+    },
+    "tax_rate": {
+      "rate": "0.0725",
+      "upper_rate": "0.0725",
+      "shipping_taxable": true,
+      "fees_taxable": false,
+      "source": "fixture:flat-7.25pct-exact"
+    },
+    "offer": {
+      "currency": "CAD",
+      "identity": {
+        "role": "product",
+        "title": "Sony WH-1000XM5 Wireless Noise Canceling Headphones",
+        "quantity": 1,
+        "model_number": "WH-1000XM5",
+        "attributes": {
+          "brand": "Sony",
+          "model": "WH-1000XM5"
+        }
+      },
+      "condition": "used",
+      "used_grade": "good",
+      "availability": "in_stock",
+      "ships_to_destination": true,
+      "components": [
+        {
+          "kind": "item",
+          "amount_minor": 25900,
+          "evidence_ref": "ev:item"
+        },
+        {
+          "kind": "shipping",
+          "amount_minor": 0,
+          "evidence_ref": "ev:shipping"
+        }
+      ]
+    }
+  },
+  "expected": {
+    "identity": {
+      "result": "match",
+      "match_basis": "identifier",
+      "packaging": "single",
+      "reasons": []
+    },
+    "condition": {
+      "result": "accepted",
+      "reasons": []
+    },
+    "delivered_price": null,
+    "cap_evaluation": null,
+    "eligible": false,
+    "reasons": [
+      "currency_not_usd"
+    ]
+  }
+}

@@ -1,0 +1,153 @@
+{
+  "id": "014-accessory-only",
+  "title": "Replacement ear pads for the target model are not the product",
+  "spec_sections": [
+    "1.1",
+    "3.3"
+  ],
+  "kind": "evaluation",
+  "input": {
+    "target": {
+      "identity": {
+        "model_numbers": [
+          "WH-1000XM5"
+        ],
+        "gtins": [
+          "00012345678905"
+        ],
+        "attributes": {
+          "brand": "Sony",
+          "model": "WH-1000XM5"
+        },
+        "bundles": "accept"
+      },
+      "accepted_conditions": [
+        "new",
+        "open_box",
+        "refurbished",
+        "used"
+      ],
+      "max_price": {
+        "amount_cents": 20000,
+        "currency": "USD"
+      },
+      "cap_basis": "item+shipping",
+      "ship_to": {
+        "country": "US",
+        "postal_code": "60601"
+      }
+    },
+    "tax_rate": null,
+    "offer": {
+      "currency": "USD",
+      "identity": {
+        "role": "accessory",
+        "title": "Replacement ear pads for Sony WH-1000XM5",
+        "quantity": 1,
+        "attributes": {
+          "brand": "Generic",
+          "compatible_with": "WH-1000XM5"
+        }
+      },
+      "condition": "new",
+      "used_grade": null,
+      "availability": "in_stock",
+      "ships_to_destination": true,
+      "components": [
+        {
+          "kind": "item",
+          "amount_minor": 1900,
+          "evidence_ref": "ev:item"
+        },
+        {
+          "kind": "shipping",
+          "amount_minor": 0,
+          "evidence_ref": "ev:shipping"
+        }
+      ]
+    }
+  },
+  "expected": {
+    "identity": {
+      "result": "mismatch",
+      "match_basis": null,
+      "packaging": null,
+      "reasons": [
+        "accessory_only"
+      ]
+    },
+    "condition": {
+      "result": "accepted",
+      "reasons": []
+    },
+    "delivered_price": {
+      "ship_to": {
+        "country": "US",
+        "postal_code": "60601"
+      },
+      "components": [
+        {
+          "kind": "item",
+          "amount": {
+            "amount_cents": 1900,
+            "currency": "USD"
+          },
+          "provenance": "observed",
+          "evidence_ref": "ev:item"
+        },
+        {
+          "kind": "shipping",
+          "amount": {
+            "amount_cents": 0,
+            "currency": "USD"
+          },
+          "provenance": "observed",
+          "evidence_ref": "ev:shipping"
+        },
+        {
+          "kind": "tax",
+          "amount": null,
+          "provenance": "unknown",
+          "evidence_ref": null
+        }
+      ],
+      "total": null,
+      "total_upper_bound": null,
+      "complete": false,
+      "missing": [
+        "tax"
+      ]
+    },
+    "cap_evaluation": {
+      "cap": {
+        "amount_cents": 20000,
+        "currency": "USD"
+      },
+      "cap_basis": "item+shipping",
+      "included": [
+        "item",
+        "shipping",
+        "fee"
+      ],
+      "known_amount": {
+        "amount_cents": 1900,
+        "currency": "USD"
+      },
+      "amount": {
+        "amount_cents": 1900,
+        "currency": "USD"
+      },
+      "amount_upper_bound": {
+        "amount_cents": 1900,
+        "currency": "USD"
+      },
+      "result": "meets",
+      "reasons": [],
+      "uses_estimate": false
+    },
+    "eligible": false,
+    "reasons": [
+      "accessory_only"
+    ]
+  }
+}

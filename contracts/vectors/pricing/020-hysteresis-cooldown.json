@@ -1,0 +1,228 @@
+{
+  "id": "020-hysteresis-cooldown",
+  "title": "Staying over the cap for 24 h re-arms; a blocked read in between changes nothing",
+  "notes": "ineligible_since is the +1 h read. At +25 h, 24 h have passed, which meets the 86400 s cooldown (inclusive).",
+  "spec_sections": [
+    "10.4",
+    "10.5"
+  ],
+  "kind": "sequence",
+  "input": {
+    "target": {
+      "identity": {
+        "model_numbers": [
+          "WH-1000XM5"
+        ],
+        "gtins": [
+          "00012345678905"
+        ],
+        "attributes": {
+          "brand": "Sony",
+          "model": "WH-1000XM5"
+        },
+        "bundles": "accept"
+      },
+      "accepted_conditions": [
+        "new",
+        "open_box",
+        "refurbished",
+        "used"
+      ],
+      "max_price": {
+        "amount_cents": 20000,
+        "currency": "USD"
+      },
+      "cap_basis": "item+shipping",
+      "ship_to": {
+        "country": "US",
+        "postal_code": "60601"
+      }
+    },
+    "tax_rate": null,
+    "policy": {
+      "rearm_margin_bps": 250,
+      "rearm_margin_min": {
+        "amount_cents": 100,
+        "currency": "USD"
+      },
+      "cooldown_seconds": 86400
+    },
+    "reads": [
+      {
+        "at": "2026-11-01T00:00:00Z",
+        "outcome": "ok",
+        "offer": {
+          "currency": "USD",
+          "identity": {
+            "role": "product",
+            "title": "Sony WH-1000XM5 Wireless Noise Canceling Headphones",
+            "quantity": 1,
+            "model_number": "WH-1000XM5",
+            "attributes": {
+              "brand": "Sony",
+              "model": "WH-1000XM5"
+            }
+          },
+          "condition": "used",
+          "used_grade": "good",
+          "availability": "in_stock",
+          "ships_to_destination": true,
+          "components": [
+            {
+              "kind": "item",
+              "amount_minor": 19900,
+              "evidence_ref": "ev:item"
+            },
+            {
+              "kind": "shipping",
+              "amount_minor": 0,
+              "evidence_ref": "ev:shipping"
+            }
+          ]
+        }
+      },
+      {
+        "at": "2026-11-01T01:00:00Z",
+        "outcome": "ok",
+        "offer": {
+          "currency": "USD",
+          "identity": {
+            "role": "product",
+            "title": "Sony WH-1000XM5 Wireless Noise Canceling Headphones",
+            "quantity": 1,
+            "model_number": "WH-1000XM5",
+            "attributes": {
+              "brand": "Sony",
+              "model": "WH-1000XM5"
+            }
+          },
+          "condition": "used",
+          "used_grade": "good",
+          "availability": "in_stock",
+          "ships_to_destination": true,
+          "components": [
+            {
+              "kind": "item",
+              "amount_minor": 20100,
+              "evidence_ref": "ev:item"
+            },
+            {
+              "kind": "shipping",
+              "amount_minor": 0,
+              "evidence_ref": "ev:shipping"
+            }
+          ]
+        }
+      },
+      {
+        "at": "2026-11-01T12:00:00Z",
+        "outcome": "blocked"
+      },
+      {
+        "at": "2026-11-02T01:00:00Z",
+        "outcome": "ok",
+        "offer": {
+          "currency": "USD",
+          "identity": {
+            "role": "product",
+            "title": "Sony WH-1000XM5 Wireless Noise Canceling Headphones",
+            "quantity": 1,
+            "model_number": "WH-1000XM5",
+            "attributes": {
+              "brand": "Sony",
+              "model": "WH-1000XM5"
+            }
+          },
+          "condition": "used",
+          "used_grade": "good",
+          "availability": "in_stock",
+          "ships_to_destination": true,
+          "components": [
+            {
+              "kind": "item",
+              "amount_minor": 20100,
+              "evidence_ref": "ev:item"
+            },
+            {
+              "kind": "shipping",
+              "amount_minor": 0,
+              "evidence_ref": "ev:shipping"
+            }
+          ]
+        }
+      },
+      {
+        "at": "2026-11-02T02:00:00Z",
+        "outcome": "ok",
+        "offer": {
+          "currency": "USD",
+          "identity": {
+            "role": "product",
+            "title": "Sony WH-1000XM5 Wireless Noise Canceling Headphones",
+            "quantity": 1,
+            "model_number": "WH-1000XM5",
+            "attributes": {
+              "brand": "Sony",
+              "model": "WH-1000XM5"
+            }
+          },
+          "condition": "used",
+          "used_grade": "good",
+          "availability": "in_stock",
+          "ships_to_destination": true,
+          "components": [
+            {
+              "kind": "item",
+              "amount_minor": 19900,
+              "evidence_ref": "ev:item"
+            },
+            {
+              "kind": "shipping",
+              "amount_minor": 0,
+              "evidence_ref": "ev:shipping"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "expected": {
+    "steps": [
+      {
+        "cap_result": "meets",
+        "eligible": true,
+        "armed": false,
+        "events": [
+          "constraint_met"
+        ]
+      },
+      {
+        "cap_result": "fails",
+        "eligible": false,
+        "armed": false,
+        "events": []
+      },
+      {
+        "cap_result": null,
+        "eligible": false,
+        "armed": false,
+        "events": []
+      },
+      {
+        "cap_result": "fails",
+        "eligible": false,
+        "armed": true,
+        "events": []
+      },
+      {
+        "cap_result": "meets",
+        "eligible": true,
+        "armed": false,
+        "events": [
+          "constraint_met"
+        ]
+      }
+    ],
+    "event_count": 2
+  }
+}

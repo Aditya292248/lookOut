@@ -1,0 +1,154 @@
+{
+  "id": "017-used-grade-below-minimum",
+  "title": "A used listing graded acceptable fails a target with min_used_grade good",
+  "spec_sections": [
+    "4"
+  ],
+  "kind": "evaluation",
+  "input": {
+    "target": {
+      "identity": {
+        "model_numbers": [
+          "WH-1000XM5"
+        ],
+        "gtins": [
+          "00012345678905"
+        ],
+        "attributes": {
+          "brand": "Sony",
+          "model": "WH-1000XM5"
+        },
+        "bundles": "accept"
+      },
+      "accepted_conditions": [
+        "new",
+        "open_box",
+        "refurbished",
+        "used"
+      ],
+      "max_price": {
+        "amount_cents": 20000,
+        "currency": "USD"
+      },
+      "cap_basis": "item+shipping",
+      "ship_to": {
+        "country": "US",
+        "postal_code": "60601"
+      },
+      "min_used_grade": "good"
+    },
+    "tax_rate": null,
+    "offer": {
+      "currency": "USD",
+      "identity": {
+        "role": "product",
+        "title": "Sony WH-1000XM5 Wireless Noise Canceling Headphones",
+        "quantity": 1,
+        "model_number": "WH-1000XM5",
+        "attributes": {
+          "brand": "Sony",
+          "model": "WH-1000XM5"
+        }
+      },
+      "condition": "used",
+      "used_grade": "acceptable",
+      "availability": "in_stock",
+      "ships_to_destination": true,
+      "components": [
+        {
+          "kind": "item",
+          "amount_minor": 15000,
+          "evidence_ref": "ev:item"
+        },
+        {
+          "kind": "shipping",
+          "amount_minor": 0,
+          "evidence_ref": "ev:shipping"
+        }
+      ]
+    }
+  },
+  "expected": {
+    "identity": {
+      "result": "match",
+      "match_basis": "identifier",
+      "packaging": "single",
+      "reasons": []
+    },
+    "condition": {
+      "result": "rejected",
+      "reasons": [
+        "condition_not_accepted"
+      ]
+    },
+    "delivered_price": {
+      "ship_to": {
+        "country": "US",
+        "postal_code": "60601"
+      },
+      "components": [
+        {
+          "kind": "item",
+          "amount": {
+            "amount_cents": 15000,
+            "currency": "USD"
+          },
+          "provenance": "observed",
+          "evidence_ref": "ev:item"
+        },
+        {
+          "kind": "shipping",
+          "amount": {
+            "amount_cents": 0,
+            "currency": "USD"
+          },
+          "provenance": "observed",
+          "evidence_ref": "ev:shipping"
+        },
+        {
+          "kind": "tax",
+          "amount": null,
+          "provenance": "unknown",
+          "evidence_ref": null
+        }
+      ],
+      "total": null,
+      "total_upper_bound": null,
+      "complete": false,
+      "missing": [
+        "tax"
+      ]
+    },
+    "cap_evaluation": {
+      "cap": {
+        "amount_cents": 20000,
+        "currency": "USD"
+      },
+      "cap_basis": "item+shipping",
+      "included": [
+        "item",
+        "shipping",
+        "fee"
+      ],
+      "known_amount": {
+        "amount_cents": 15000,
+        "currency": "USD"
+      },
+      "amount": {
+        "amount_cents": 15000,
+        "currency": "USD"
+      },
+      "amount_upper_bound": {
+        "amount_cents": 15000,
+        "currency": "USD"
+      },
+      "result": "meets",
+      "reasons": [],
+      "uses_estimate": false
+    },
+    "eligible": false,
+    "reasons": [
+      "condition_not_accepted"
+    ]
+  }
+}
